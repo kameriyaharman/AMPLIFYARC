@@ -249,7 +249,11 @@ class SiteController extends Controller
 
     public function sitemap()
     {
-        return response()->view('site.sitemap', ['items' => Property::listed()->latest('updated_at')->limit(20000)->get(['id', 'slug', 'code', 'updated_at'])])->header('Content-Type', 'application/xml');
+        $items = Property::listed()->latest('updated_at')->limit(20000)->get(['id', 'slug', 'code', 'updated_at']);
+        // The XML line stays out of the template: servers with short_open_tag on read it as PHP.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".view('site.sitemap', compact('items'))->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
     }
 
     public function robots()
