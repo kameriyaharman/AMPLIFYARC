@@ -1,0 +1,2 @@
+@section('title', 'Brokerage & Commissions')
+<nav class="mb-5 flex gap-1 overflow-x-auto" aria-label="Sections">@foreach ([['Brokerage', route('admin.brokerage'), $now === 'brokerage', 'brokerage.view'], ['Receipts', route('admin.brokerage', ['tab' => 'receipts']), $now === 'receipts', 'brokerage.view'], ['Executive commissions', route('admin.commissions'), $now === 'commissions', 'commissions.all']] as [$l, $u, $on, $p]) @can($p)<a href="{{ $u }}" class="tab {{ $on ? 'tab-on' : '' }}" @if ($on) aria-current="page" @endif>{{ $l }}</a>@endcan @endforeach</nav>

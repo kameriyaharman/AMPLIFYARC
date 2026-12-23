@@ -1,0 +1,5 @@
+# Only used when the domain points at the project folder instead of the public folder (some shared hosting).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
