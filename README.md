@@ -82,3 +82,7 @@ Settings, Integrations creates a private address. Send it a POST request:
 - Company earnings = brokerage received + management fees − commission earned. Rent, deposits and owner payouts are kept separate.
 - Rates are copied onto a deal when it is recorded, so later changes in Settings do not touch it.
 - Payments are never deleted. A wrong entry is reversed with a reason and stays visible.
+
+## Photos
+
+The photos in `public/demo` and `public/photos` come from [Unsplash](https://unsplash.com/license), free for commercial use. `public/demo` is used only by the sample listings.

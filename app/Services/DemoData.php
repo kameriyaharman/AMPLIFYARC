@@ -27,6 +27,32 @@ use Illuminate\Support\Str;
  */
 class DemoData
 {
+    /** Photos of each sample listing, cover first. The files are free stock photos in public/demo. */
+    public const PHOTOS = [
+        '3 BHK apartment near 10 No. Market' => ['building-1', 'living-1', 'bedroom-1', 'kitchen-1'],
+        '4 BHK garden villa in a gated colony' => ['house-1', 'living-2', 'bedroom-2', 'kitchen-2'],
+        '2 BHK flat with balcony, close to the school' => ['building-2', 'living-3', 'bedroom-3', 'kitchen-3'],
+        'Furnished office floor in Zone 2' => ['office-1', 'office-2', 'office-3'],
+        'Independent 3 BHK house on a corner plot' => ['house-2', 'kitchen-4', 'bath-1'],
+        '3 BHK family flat with covered parking' => ['building-3', 'living-4', 'bedroom-4', 'kitchen-5'],
+        'Ground-floor shop on the main road' => ['shop-1'],
+        '2 BHK apartment in a new tower' => ['building-4', 'living-5', 'kitchen-6', 'bath-2'],
+        'Ready 3 BHK with park view' => ['building-5', 'living-6', 'bedroom-5', 'kitchen-7'],
+        '1500 sq ft residential plot, east facing' => ['plot-1'],
+        '1 BHK flat for a working couple' => ['building-6', 'living-7', 'bedroom-6', 'kitchen-8'],
+        '2 BHK fully furnished flat' => ['building-7', 'living-8', 'bedroom-7', 'kitchen-9'],
+        '3 BHK duplex with terrace garden' => ['house-3', 'living-9', 'bedroom-8', 'bath-3'],
+        'Compact office near the board office square' => ['office-4', 'office-5'],
+        'Double-height showroom with glass front' => ['shop-2'],
+        '4 BHK house with separate entrance' => ['house-4', 'kitchen-10', 'bath-4'],
+        'Independent builder floor, 3 BHK' => ['building-8', 'living-10', 'bedroom-9', 'bath-5'],
+        'Commercial plot on the bypass' => ['plot-2'],
+        '2 BHK flat near the lake' => ['building-9'],
+        'New launch: 3 BHK row houses' => ['building-10'],
+        'Office for rent above the bank' => ['office-6'],
+        'Old house on a large plot' => ['house-5'],
+    ];
+
     private const DOMAIN = '@example.com';
 
     private int $phone = 9000000100;
@@ -93,28 +119,28 @@ class DemoData
         $loc = Locality::get()->keyBy('name');
         // title, category, for, locality, amount, deposit, maintenance, bhk, bath, area, furnishing, picture, owner, days ago, featured, handled by
         $rows = [
-            'flat1' => ['3 BHK apartment near 10 No. Market', 'Apartment', 'sale', 'Arera Colony', 7800000, null, null, 3, 3, 1650, 'semi', 'apartment-1', 'Suresh Agrawal', 150, false, 'sales1'],
-            'villa1' => ['4 BHK garden villa in a gated colony', 'Villa', 'sale', 'Bawadia Kalan', 16500000, null, null, 4, 4, 3200, 'semi', 'villa-1', 'Meena Rathore', 40, true, 'sales1'],
-            'flat2' => ['2 BHK flat with balcony, close to the school', 'Apartment', 'rent', 'Kolar Road', 16000, 32000, 1500, 2, 2, 1050, 'semi', 'apartment-2', 'Dinesh Patel', 145, false, 'sales2'],
-            'office1' => ['Furnished office floor in Zone 2', 'Office space', 'lease', 'MP Nagar', 65000, 195000, 5000, null, 2, 2100, 'full', 'office-1', 'Harish Lalwani', 140, false, 'sales1'],
-            'house1' => ['Independent 3 BHK house on a corner plot', 'Independent house', 'sale', 'Shahpura', 11200000, null, null, 3, 3, 2100, 'unfurnished', 'villa-2', 'Anita Dubey', 120, false, 'sales2'],
-            'flat3' => ['3 BHK family flat with covered parking', 'Apartment', 'rent', 'Arera Colony', 30000, 60000, 2500, 3, 2, 1500, 'full', 'apartment-3', 'Suresh Agrawal', 125, false, 'sales1'],
-            'shop1' => ['Ground-floor shop on the main road', 'Shop', 'rent', 'TT Nagar', 28000, 84000, null, null, 1, 450, 'unfurnished', 'shop-1', 'Imran Qureshi', 118, false, 'sales3'],
-            'flat4' => ['2 BHK apartment in a new tower', 'Apartment', 'sale', 'Hoshangabad Road', 4850000, null, null, 2, 2, 1120, 'unfurnished', 'apartment-1', 'Skyline Homes', 30, true, 'sales2'],
-            'flat5' => ['Ready 3 BHK with park view', 'Apartment', 'sale', 'Hoshangabad Road', 6900000, null, null, 3, 3, 1580, 'semi', 'apartment-2', 'Skyline Homes', 28, false, 'sales2'],
-            'plot1' => ['1500 sq ft residential plot, east facing', 'Residential plot', 'sale', 'Katara Hills', 3300000, null, null, null, null, 1500, null, 'plot-1', 'Mahesh Soni', 60, false, 'sales3'],
-            'flat6' => ['1 BHK flat for a working couple', 'Apartment', 'rent', 'Indrapuri', 9500, 19000, 800, 1, 1, 600, 'semi', 'apartment-3', 'Dinesh Patel', 18, false, 'sales3'],
-            'flat7' => ['2 BHK fully furnished flat', 'Apartment', 'rent', 'Arera Colony', 26000, 52000, 2000, 2, 2, 1150, 'full', 'apartment-1', 'Pooja Nair', 12, true, 'sales1'],
-            'villa2' => ['3 BHK duplex with terrace garden', 'Villa', 'rent', 'Bawadia Kalan', 38000, 76000, 2000, 3, 3, 2200, 'semi', 'villa-1', 'Meena Rathore', 9, true, 'sales1'],
-            'office2' => ['Compact office near the board office square', 'Office space', 'rent', 'MP Nagar', 22000, 66000, 2000, null, 1, 700, 'full', 'office-1', 'Harish Lalwani', 22, false, 'sales2'],
-            'show1' => ['Double-height showroom with glass front', 'Showroom', 'lease', 'MP Nagar', 145000, 580000, 8000, null, 2, 3600, 'unfurnished', 'shop-1', 'Imran Qureshi', 35, true, 'sales3'],
-            'house2' => ['4 BHK house with separate entrance', 'Independent house', 'sale', 'Lalghati', 9400000, null, null, 4, 3, 2400, 'unfurnished', 'villa-2', 'Ramesh Yadav', 15, false, 'sales3'],
-            'floor1' => ['Independent builder floor, 3 BHK', 'Builder floor', 'sale', 'Ayodhya Bypass', 5600000, null, null, 3, 2, 1450, 'semi', 'apartment-3', 'Ramesh Yadav', 7, false, 'sales2'],
-            'plot2' => ['Commercial plot on the bypass', 'Commercial plot', 'sale', 'Ayodhya Bypass', 21000000, null, null, null, null, 6000, null, 'plot-1', 'Mahesh Soni', 5, false, 'sales1'],
+            'flat1' => ['3 BHK apartment near 10 No. Market', 'Apartment', 'sale', 'Arera Colony', 7800000, null, null, 3, 3, 1650, 'semi', 'Suresh Agrawal', 150, false, 'sales1'],
+            'villa1' => ['4 BHK garden villa in a gated colony', 'Villa', 'sale', 'Bawadia Kalan', 16500000, null, null, 4, 4, 3200, 'semi', 'Meena Rathore', 40, true, 'sales1'],
+            'flat2' => ['2 BHK flat with balcony, close to the school', 'Apartment', 'rent', 'Kolar Road', 16000, 32000, 1500, 2, 2, 1050, 'semi', 'Dinesh Patel', 145, false, 'sales2'],
+            'office1' => ['Furnished office floor in Zone 2', 'Office space', 'lease', 'MP Nagar', 65000, 195000, 5000, null, 2, 2100, 'full', 'Harish Lalwani', 140, false, 'sales1'],
+            'house1' => ['Independent 3 BHK house on a corner plot', 'Independent house', 'sale', 'Shahpura', 11200000, null, null, 3, 3, 2100, 'unfurnished', 'Anita Dubey', 120, false, 'sales2'],
+            'flat3' => ['3 BHK family flat with covered parking', 'Apartment', 'rent', 'Arera Colony', 30000, 60000, 2500, 3, 2, 1500, 'full', 'Suresh Agrawal', 125, false, 'sales1'],
+            'shop1' => ['Ground-floor shop on the main road', 'Shop', 'rent', 'TT Nagar', 28000, 84000, null, null, 1, 450, 'unfurnished', 'Imran Qureshi', 118, false, 'sales3'],
+            'flat4' => ['2 BHK apartment in a new tower', 'Apartment', 'sale', 'Hoshangabad Road', 4850000, null, null, 2, 2, 1120, 'unfurnished', 'Skyline Homes', 30, true, 'sales2'],
+            'flat5' => ['Ready 3 BHK with park view', 'Apartment', 'sale', 'Hoshangabad Road', 6900000, null, null, 3, 3, 1580, 'semi', 'Skyline Homes', 28, false, 'sales2'],
+            'plot1' => ['1500 sq ft residential plot, east facing', 'Residential plot', 'sale', 'Katara Hills', 3300000, null, null, null, null, 1500, null, 'Mahesh Soni', 60, false, 'sales3'],
+            'flat6' => ['1 BHK flat for a working couple', 'Apartment', 'rent', 'Indrapuri', 9500, 19000, 800, 1, 1, 600, 'semi', 'Dinesh Patel', 18, false, 'sales3'],
+            'flat7' => ['2 BHK fully furnished flat', 'Apartment', 'rent', 'Arera Colony', 26000, 52000, 2000, 2, 2, 1150, 'full', 'Pooja Nair', 12, true, 'sales1'],
+            'villa2' => ['3 BHK duplex with terrace garden', 'Villa', 'rent', 'Bawadia Kalan', 38000, 76000, 2000, 3, 3, 2200, 'semi', 'Meena Rathore', 9, true, 'sales1'],
+            'office2' => ['Compact office near the board office square', 'Office space', 'rent', 'MP Nagar', 22000, 66000, 2000, null, 1, 700, 'full', 'Harish Lalwani', 22, false, 'sales2'],
+            'show1' => ['Double-height showroom with glass front', 'Showroom', 'lease', 'MP Nagar', 145000, 580000, 8000, null, 2, 3600, 'unfurnished', 'Imran Qureshi', 35, true, 'sales3'],
+            'house2' => ['4 BHK house with separate entrance', 'Independent house', 'sale', 'Lalghati', 9400000, null, null, 4, 3, 2400, 'unfurnished', 'Ramesh Yadav', 15, false, 'sales3'],
+            'floor1' => ['Independent builder floor, 3 BHK', 'Builder floor', 'sale', 'Ayodhya Bypass', 5600000, null, null, 3, 2, 1450, 'semi', 'Ramesh Yadav', 7, false, 'sales2'],
+            'plot2' => ['Commercial plot on the bypass', 'Commercial plot', 'sale', 'Ayodhya Bypass', 21000000, null, null, null, null, 6000, null, 'Mahesh Soni', 5, false, 'sales1'],
         ];
         $owners = [];
         $n = 0;
-        foreach ($rows as $key => [$title, $category, $type, $locality, $amount, $deposit, $maintenance, $bhk, $bath, $area, $furnishing, $picture, $owner, $days, $featured, $by]) {
+        foreach ($rows as $key => [$title, $category, $type, $locality, $amount, $deposit, $maintenance, $bhk, $bath, $area, $furnishing, $owner, $days, $featured, $by]) {
             $this->at($days, '10:15');
             $sale = $type === 'sale';
             $owners[$owner] ??= $this->leads->customer($owner, $this->phone(), Str::slug($owner, '.').self::DOMAIN, [$owner === 'Skyline Homes' ? 'builder' : ($sale ? 'seller' : 'owner')], 'manual');
@@ -131,16 +157,17 @@ class DemoData
                 'description' => "$title in $locality, Bhopal. ".($bhk ? "A bright $bhk BHK home with $bath bathrooms and good cross ventilation. " : 'A well-connected location with easy road access. ')."Markets, schools and public transport are close by.\n\nThis is a sample listing created for testing.",
                 'status' => 'available', 'is_published' => true, 'is_featured' => $featured, 'published_at' => now(), 'expires_at' => $this->today->copy()->addDays(70), 'assigned_to' => $this->users[$by]->id, 'created_by' => $this->users['listings']->id,
             ]);
-            $pictures = [$picture, ...($bhk ? ['living-room', 'bedroom', 'kitchen'] : [])];
-            foreach ($pictures as $i => $file) {
-                $p->media()->create(['type' => 'photo', 'path' => "demo/$file.svg", 'sort' => $i]);
-            }
-            if ($bhk) {
-                $p->media()->create(['type' => 'floor_plan', 'path' => 'demo/floor-plan.svg', 'sort' => 20]);
-            }
+            $this->photos($p);
             $this->props[$key] = $p;
         }
         $this->props['house2']->update(['status' => 'expired', 'is_published' => false, 'expires_at' => $this->today->copy()->subDays(3)]);
+    }
+
+    private function photos(Property $p): void
+    {
+        foreach (self::PHOTOS[$p->title] as $i => $file) {
+            $p->media()->create(['type' => 'photo', 'path' => "demo/$file.webp", 'thumb' => "demo/$file-thumb.webp", 'sort' => $i]);
+        }
     }
 
     private function lead(int $days, string $name, string $source, ?string $property, string $by, array $more = []): Lead
@@ -321,7 +348,7 @@ class DemoData
     {
         $cat = PropertyCategory::pluck('id', 'name');
         $loc = Locality::pluck('id', 'name');
-        foreach ([[4, '2 BHK flat near the lake', 'Apartment', 'rent', 'Shahpura', 18000, 2, 980, 'Girish Kapoor', 'owner', 'pending', null, 'apartment-2'], [2, 'New launch: 3 BHK row houses', 'Villa', 'sale', 'Katara Hills', 7200000, 3, 1800, 'Prakriti Builders', 'builder', 'pending', null, 'villa-1'], [1, 'Office for rent above the bank', 'Office space', 'rent', 'Indrapuri', 24000, null, 900, 'Alok Sinha', 'agent', 'pending', null, 'office-1'], [6, 'Old house on a large plot', 'Independent house', 'sale', 'TT Nagar', 13500000, 5, 3000, 'Usha Trivedi', 'owner', 'changes_requested', 'Please add clear photos of the front and the registry copy.', 'villa-2']] as [$days, $title, $category, $type, $locality, $amount, $bhk, $area, $owner, $who, $state, $note, $picture]) {
+        foreach ([[4, '2 BHK flat near the lake', 'Apartment', 'rent', 'Shahpura', 18000, 2, 980, 'Girish Kapoor', 'owner', 'pending', null], [2, 'New launch: 3 BHK row houses', 'Villa', 'sale', 'Katara Hills', 7200000, 3, 1800, 'Prakriti Builders', 'builder', 'pending', null], [1, 'Office for rent above the bank', 'Office space', 'rent', 'Indrapuri', 24000, null, 900, 'Alok Sinha', 'agent', 'pending', null], [6, 'Old house on a large plot', 'Independent house', 'sale', 'TT Nagar', 13500000, 5, 3000, 'Usha Trivedi', 'owner', 'changes_requested', 'Please add clear photos of the front and the registry copy.']] as [$days, $title, $category, $type, $locality, $amount, $bhk, $area, $owner, $who, $state, $note]) {
             $this->at($days, '19:20');
             $customer = $this->leads->customer($owner, $this->phone(), Str::slug($owner, '.').self::DOMAIN, [$who === 'owner' ? ($type === 'sale' ? 'seller' : 'owner') : $who], 'website');
             $p = Property::create([
@@ -329,7 +356,7 @@ class DemoData
                 'bhk' => $bhk, 'bathrooms' => $bhk ? 2 : 1, 'area' => $area, 'furnishing' => 'semi', 'construction_status' => 'ready', 'possession' => 'immediate', 'amenities' => ['Water supply', 'Security'], 'description' => 'Sample submission for testing the approval steps.',
                 'status' => 'pending', 'review_state' => $state, 'review_note' => $note, 'submitted_via' => 'website', 'submitter_type' => $who, 'submission_token' => Str::random(48),
             ]);
-            $p->media()->create(['type' => 'photo', 'path' => "demo/$picture.svg"]);
+            $this->photos($p);
             Activity::log('property', "Submitted {$p->title} ({$p->code}) through the website.", customerId: $customer->id, propertyId: $p->id);
             if ($state === 'pending') {
                 Notifier::toHolders('approvals.manage', 'square-check-big', 'New property submitted', "$title, by $owner", route('admin.approvals.show', $p));

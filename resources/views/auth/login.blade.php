@@ -18,7 +18,7 @@
             <a href="{{ route('home') }}" class="link mt-6 inline-flex items-center gap-1.5 text-sm"><x-icon name="arrow-left" class="size-4" />Return to website</a>
         </div>
     </div>
-    <div class="hidden bg-emerald-900 bg-cover bg-center lg:block" style="background-image: url('{{ asset('hero.svg') }}')"></div>
+    <div class="hidden bg-emerald-900 bg-cover bg-center lg:block" style="background-image: url('{{ asset('photos/login.webp') }}')"></div>
 </main>
 </body>
 </html>

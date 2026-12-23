@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Property;
+use App\Models\PropertyMedia;
 use App\Models\User;
 use App\Services\DemoData;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -20,6 +21,10 @@ class DemoDataTest extends TestCase
     {
         config(['app.demo_password' => 'Sample@12345']);
         app(DemoData::class)->seed();
+        foreach (PropertyMedia::all() as $media) {
+            $this->assertFileExists(public_path($media->path));
+            $this->assertFileExists(public_path($media->thumb));
+        }
         $this->actingAs($this->admin());
 
         foreach (['month', 'all'] as $period) {

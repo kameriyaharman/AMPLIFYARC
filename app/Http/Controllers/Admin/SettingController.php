@@ -43,7 +43,7 @@ class SettingController extends Controller
         $rules = match ($section) {
             'company' => [
                 'company_name' => 'required|string|max:120', 'company_tagline' => 'nullable|string|max:160', 'company_about' => 'nullable|string|max:3000', 'company_address' => 'nullable|string|max:400', 'company_phone' => ['nullable', ...self::phoneRule()], 'company_email' => 'nullable|email',
-                'company_gstin' => ['nullable', 'regex:/^[0-9]{2}[A-Z0-9]{13}$/'], 'company_rera' => 'nullable|string|max:120', 'company_website' => 'nullable|url', 'facebook_url' => 'nullable|url:https', 'instagram_url' => 'nullable|url:https', 'linkedin_url' => 'nullable|url:https',
+                'company_gstin' => ['nullable', 'regex:/^[0-9]{2}[A-Z0-9]{13}$/'], 'company_rera' => 'nullable|string|max:120', 'company_website' => 'nullable|url', 'facebook_url' => 'nullable|url:https', 'instagram_url' => 'nullable|url:https', 'linkedin_url' => 'nullable|url:https', 'footer_credit' => 'nullable|string|max:120', 'footer_credit_url' => 'nullable|url',
                 'whatsapp_number' => ['nullable', ...self::phoneRule()], 'default_city' => 'required|string|max:80', 'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             ],
             'business' => [

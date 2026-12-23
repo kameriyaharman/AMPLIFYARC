@@ -25,6 +25,8 @@ class Settings
         'facebook_url' => '',
         'instagram_url' => '',
         'linkedin_url' => '',
+        'footer_credit' => 'Custom E Solution',
+        'footer_credit_url' => '',
         'whatsapp_number' => '',
         'default_city' => 'Bhopal',
 
