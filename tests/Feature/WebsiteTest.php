@@ -10,7 +10,6 @@ use App\Models\SiteVisit;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class WebsiteTest extends TestCase
@@ -20,8 +19,6 @@ class WebsiteTest extends TestCase
     /** Workflow 3: an owner's property goes from submission to the website. */
     public function test_owner_submission_review_and_publishing(): void
     {
-        Storage::fake('public_files');
-        Storage::fake('private_files');
         $form = ['title' => 'Sunny 3 BHK', 'listing_type' => 'rent', 'category_id' => PropertyCategory::value('id'), 'address' => '12 Hidden Lane', 'city' => 'Bhopal', 'monthly_rent' => 25000, 'owner_name' => 'Private Owner', 'owner_phone' => '9877777777', 'submitter_type' => 'owner', 'consent' => 1, 'photos' => [UploadedFile::fake()->image('a.jpg', 1600, 1200)], 'documents' => [UploadedFile::fake()->create('deed.pdf', 50, 'application/pdf')]];
         $this->post('/post-property', $form)->assertSessionHasNoErrors()->assertRedirect();
         $p = Property::firstOrFail();

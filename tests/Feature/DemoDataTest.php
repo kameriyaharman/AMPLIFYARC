@@ -18,7 +18,6 @@ class DemoDataTest extends TestCase
 
     public function test_dashboard_figures_match_their_lists_and_sample_data_can_be_removed(): void
     {
-        Storage::fake('backups');
         config(['app.demo_password' => 'Sample@12345']);
         app(DemoData::class)->seed();
         $this->actingAs($this->admin());

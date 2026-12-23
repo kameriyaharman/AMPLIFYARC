@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
@@ -18,6 +19,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         config(['app.seed_demo' => false, 'app.admin_email' => 'admin@example.test', 'app.admin_password' => 'Secret@12345']);
+        // Record numbers repeat in the test database, so tests must never touch real uploads.
+        foreach (['public_files', 'private_files', 'backups'] as $disk) {
+            Storage::fake($disk);
+        }
         $this->withoutVite();
         $this->seed(DatabaseSeeder::class);
     }
