@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
+use App\Services\Backup;
 use App\Services\LeadService;
 use App\Support\Options;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 
 class HookController extends Controller
 {
@@ -25,5 +27,31 @@ class HookController extends Controller
         $lead = $leads->capture(array_filter($data, fn ($v) => $v !== null));
 
         return response()->json(['lead_id' => $lead->code], 201);
+    }
+
+    /** Finishes an update sent by deploy/ftp.sh. The key works once: its hash arrives over FTP just before this call. */
+    public function deploy(Request $request, Backup $backup)
+    {
+        $file = storage_path('app/deploy-key');
+        $expected = is_file($file) && filemtime($file) > time() - 900 ? trim((string) file_get_contents($file)) : '';
+        abort_unless($expected !== '' && is_string($request->input('key')) && hash_equals($expected, hash('sha256', $request->input('key'))), 404);
+        unlink($file);
+
+        set_time_limit(280);
+        $migrator = app('migrator');
+        if ($migrator->repositoryExists()) {
+            $ran = $migrator->getRepository()->getRan();
+            if (array_diff(array_keys($migrator->getMigrationFiles(database_path('migrations'))), $ran)) {
+                $backup->run();
+            }
+        }
+        Artisan::call('migrate', ['--force' => true]);
+        Artisan::call('db:seed', ['--force' => true]);
+        Artisan::call('view:clear');
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+
+        return response()->json(['updated' => true]);
     }
 }

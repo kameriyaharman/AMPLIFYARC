@@ -27,14 +27,14 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ setting('company_name') }}</title>
-    <link rel="icon" href="{{ company_file('company_logo') ?? asset('favicon.svg') }}">
+    <x-favicon />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body x-data="{ menu: false }" :class="menu && 'overflow-hidden lg:overflow-auto'">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 <div x-show="menu" x-cloak class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" @click="menu = false"></div>
 <aside class="fixed inset-y-0 left-0 z-30 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0" :class="menu && 'translate-x-0!'">
-    <div class="flex h-18 items-center justify-between border-b border-slate-200 px-5"><a href="{{ $me->home() }}"><x-logo /></a><button class="icon-btn lg:hidden" @click="menu = false" aria-label="Close menu"><x-icon name="x" /></button></div>
+    <div class="flex h-20 items-center justify-between border-b border-slate-200 px-5"><a href="{{ $me->home() }}"><x-logo /></a><button class="icon-btn lg:hidden" @click="menu = false" aria-label="Close menu"><x-icon name="x" /></button></div>
     <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Modules">
         @foreach ($nav as [$label, $icon, $route, $show, $match]) @continue(! $show)
             @php $on = request()->routeIs($match); @endphp
@@ -44,7 +44,7 @@
     </nav>
 </aside>
 <div class="lg:pl-72">
-    <header class="sticky top-0 z-20 flex h-18 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-8">
+    <header class="sticky top-0 z-20 flex h-20 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-8">
         <button class="icon-btn lg:hidden" @click="menu = true" aria-label="Open menu"><x-icon name="menu" /></button>
         <form action="{{ route('admin.search') }}" class="relative min-w-0 flex-1 sm:max-w-md"><x-icon name="search" class="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" /><input type="search" name="q" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" class="input bg-slate-50 pl-10" placeholder="Name, mobile, property or deal ID" aria-label="Search everything"></form>
         <div class="ml-auto flex items-center gap-1">

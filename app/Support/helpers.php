@@ -64,6 +64,24 @@ if (! function_exists('company_file')) {
     }
 }
 
+if (! function_exists('logo_path')) {
+    /** The logo as a file on this server, for emails, receipts and PDFs. */
+    function logo_path(): string
+    {
+        $disk = Storage::disk('public_files');
+        $path = setting('company_logo');
+        $local = $path && config('filesystems.disks.public_files.driver') === 'local' && $disk->exists($path);
+
+        return $local ? $disk->path($path) : public_path('brand/logo-print.jpg');
+    }
+
+    /** The logo written into the page itself, so that a PDF or a saved receipt always shows it. */
+    function logo_data(): string
+    {
+        return 'data:'.mime_content_type(logo_path()).';base64,'.base64_encode(file_get_contents(logo_path()));
+    }
+}
+
 if (! function_exists('wa_link')) {
     function wa_link(?string $phone, string $text = ''): string
     {
