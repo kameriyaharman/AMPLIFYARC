@@ -1,42 +1,42 @@
 name: Update live site
 
+# The hosting server checks the hosting-build branch through its own cron job and installs what it finds there.
 on:
   push:
     branches: [claude/project-thread-uvzvnn]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: live-site
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      FTP_HOST: ${{ secrets.FTP_HOST }}
-      SITE_URL: https://amplifyarctrading.in
+    timeout-minutes: 20
     steps:
-      - name: Check the hosting details
-        env:
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          missing=""
-          for name in FTP_HOST FTP_USER FTP_PASSWORD; do [ -n "${!name}" ] || missing="$missing $name"; done
-          [ -z "$missing" ] || { echo "::error::Not saved in the repository secrets:$missing. The live site was not updated."; exit 1; }
       - uses: actions/checkout@v4
-      - run: |
+      - name: Build
+        run: |
           npm ci --no-audit --no-fund
           npm run build
           docker run --rm -v "$PWD:/app" -w /app composer:2 composer install --no-dev --no-scripts --optimize-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
           sudo chown -R "$USER" vendor
-          command -v lftp > /dev/null || { sudo apt-get update -q; sudo apt-get install -yq lftp; }
-      - run: deploy/ftp.sh
-        env:
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_DIR: ${{ secrets.FTP_DIR }}
+          git rev-parse --short HEAD > public/version.txt
+      - name: Publish the built site
+        run: |
+          from=$(git rev-parse --short HEAD)
+          rm -rf .git/hooks node_modules tests docker Dockerfile .dockerignore .github phpunit.xml .gitignore
+          find vendor -name .git -prune -exec rm -rf {} +
+          find vendor -name .gitignore -delete
+          git fetch -q --depth 1 origin hosting-build
+          git reset -q --soft FETCH_HEAD
+          git add -A -f
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -qm "Hosting build of $from"
+          git push -q origin HEAD:hosting-build
+          echo "Published $from"

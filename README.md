@@ -57,17 +57,18 @@ To bring uploaded files along, copy `storage/app/public` and `storage/app/privat
 
 ## Updating the live site
 
-The live site is https://amplifyarctrading.in, on ordinary web hosting. Every push to `claude/project-thread-uvzvnn` builds the project in GitHub Actions and sends the changed files there over FTP with TLS (`deploy/ftp.sh`). The site then updates its own database, after a backup if the tables change. `.env`, uploads, backups and logs on the server are never touched.
+The live site is https://amplifyarctrading.in, on BigRock cPanel hosting. Every push to `claude/project-thread-uvzvnn` makes GitHub Actions build the project and publish it to the `hosting-build` branch. A cron job on the server looks at that branch every 19 minutes, installs what is new and updates the database. `.env` and `storage` on the server are not touched. `/version.txt` shows the commit that is live.
 
-It needs these repository secrets (Settings, Secrets and variables, Actions):
+Never edit `hosting-build` by hand.
 
-| Secret | Meaning |
-|---|---|
-| `FTP_HOST` | The hosting server's own name, as shown in the hosting panel |
-| `FTP_USER`, `FTP_PASSWORD` | An FTP account that can open the project folder |
-| `FTP_DIR` | Only if the account does not open directly in the folder that holds `artisan`, `public` and `.env` |
+## Moving to another server
 
-If one is missing or wrong, the workflow fails and says which.
+1. On the new server run `php artisan data:copy-key`. It prints a hash; the key itself stays on that server.
+2. On the old server set `COPY_KEY_HASH` to that hash.
+3. On the new server run `php artisan data:copy https://old-address`. It backs up its own database, then replaces its database and files with the copy.
+4. Remove `COPY_KEY_HASH` from the old server.
+
+Logins come along. Saved API keys do not, unless both servers have the same `APP_KEY`.
 
 ## Backups
 
