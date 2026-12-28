@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'amplifyarc/crm',
-        'pretty_version' => 'dev-claude/project-thread-uvzvnn',
-        'version' => 'dev-claude/project-thread-uvzvnn',
-        'reference' => 'e71c3c7980032b2c214616ec6b98500aaea849b9',
+        'pretty_version' => '1.0.0+no-version-set',
+        'version' => '1.0.0.0',
+        'reference' => null,
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'amplifyarc/crm' => array(
-            'pretty_version' => 'dev-claude/project-thread-uvzvnn',
-            'version' => 'dev-claude/project-thread-uvzvnn',
-            'reference' => 'e71c3c7980032b2c214616ec6b98500aaea849b9',
+            'pretty_version' => '1.0.0+no-version-set',
+            'version' => '1.0.0.0',
+            'reference' => null,
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -124,6 +124,9 @@ return [
     ],
 
     // Read once by the database seeder.
+    // Set only while this site is being moved to another server. See "Moving to another server" in the README.
+    'copy_key_hash' => env('COPY_KEY_HASH'),
+
     'admin_name' => env('ADMIN_NAME', 'Super Admin'),
     'admin_email' => env('ADMIN_EMAIL'),
     'admin_password' => env('ADMIN_PASSWORD'),
