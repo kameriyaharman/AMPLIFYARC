@@ -67,7 +67,7 @@ It needs these repository secrets (Settings, Secrets and variables, Actions):
 | `FTP_USER`, `FTP_PASSWORD` | An FTP account that can open the project folder |
 | `FTP_DIR` | Only if the account does not open directly in the folder that holds `artisan`, `public` and `.env` |
 
-Until they are saved, the workflow only shows a warning.
+If one is missing or wrong, the workflow fails and says which.
 
 ## Backups
 

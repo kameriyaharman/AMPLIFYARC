@@ -22,8 +22,9 @@ ftp() {
 
 echo "Looking at the server"
 if ! ftp <<< "cls -1 artisan public/index.php .env" > "$work/seen" 2> "$work/error"; then
-    echo "::error::Could not find the site. Check FTP_HOST, FTP_USER, FTP_PASSWORD and FTP_DIR (the folder that holds artisan, public and .env)."
-    sed 's/^/  /' "$work/error"
+    # The reason lands in a public log, so the account name is left out of it.
+    reason=$(tr '\n' ' ' < "$work/error" | sed "s/$(printf '%s' "$FTP_USER" | sed 's/[][\/.*^$]/\\&/g')/USER/g")
+    echo "::error::Could not open the site over FTP: $reason"
     exit 1
 fi
 
