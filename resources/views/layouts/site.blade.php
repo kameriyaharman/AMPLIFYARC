@@ -12,14 +12,15 @@
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta property="og:type" content="website"><meta property="og:site_name" content="{{ $name }}"><meta property="og:title" content="@yield('title', $name)"><meta property="og:description" content="@yield('description', setting('company_tagline'))"><meta property="og:url" content="@yield('canonical', url()->current())">
     @yield('head')
-    <link rel="icon" href="{{ company_file('company_logo') ?? asset('favicon.svg') }}">
+    @sectionMissing('head')<meta property="og:image" content="{{ url('brand/share.jpg') }}">@endif
+    <x-favicon />
     <script>window.savedCodes = @json(\App\Http\Controllers\SiteController::savedCodes());</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body x-data="{ menu: false }" @keydown.escape="menu = false">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
-    <div class="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6">
+    <div class="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <a href="{{ route('home') }}" class="shrink-0"><x-logo /></a>
         <nav class="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Main">@foreach ($menu as [$l, $u])<a href="{{ $u }}" class="rounded-lg px-3 py-2 text-sm font-semibold {{ $here === $u ? 'text-emerald-700' : 'text-slate-700 hover:text-emerald-700' }}" @if ($here === $u) aria-current="page" @endif>{{ $l }}</a>@endforeach</nav>
         <div class="ml-auto flex items-center gap-2">

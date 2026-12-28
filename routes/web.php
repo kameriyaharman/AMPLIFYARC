@@ -38,7 +38,6 @@ Route::controller(SubmissionController::class)->group(function () {
     Route::put('/my-property/{token}', 'update')->name('submission.update')->middleware('throttle:public-forms');
     Route::delete('/my-property/{token}/media/{media}', 'deleteMedia')->name('submission.media.destroy');
 });
-Route::get('/favicon.ico', fn () => redirect(company_file('company_logo') ?? asset('favicon.svg')));
 Route::get('/media/{path}', [FileController::class, 'media'])->where('path', 'properties/.*|company/.*')->name('media');
 Route::get('/calendar/{token}.ics', [FileController::class, 'calendar'])->name('calendar.feed')->middleware('throttle:60,1');
 Route::post('/hooks/leads/{token}', [HookController::class, 'lead'])->name('hooks.leads')->middleware('throttle:120,1');

@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('head')<script type="application/ld+json">{!! json_encode(array_filter(['@context' => 'https://schema.org', '@type' => 'RealEstateAgent', 'name' => setting('company_name'), 'url' => route('home'), 'telephone' => setting('company_phone') ?: null, 'email' => setting('company_email') ?: null, 'address' => setting('company_address') ?: null, 'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('linkedin_url')])) ?: null]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endsection
+@section('head')<meta property="og:image" content="{{ url('brand/share.jpg') }}"><script type="application/ld+json">{!! json_encode(array_filter(['@context' => 'https://schema.org', '@type' => 'RealEstateAgent', 'name' => setting('company_name'), 'url' => route('home'), 'telephone' => setting('company_phone') ?: null, 'email' => setting('company_email') ?: null, 'address' => setting('company_address') ?: null, 'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('linkedin_url')])) ?: null]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endsection
 @section('content')
 @php $banner = company_file('hero_image'); @endphp
 <section class="relative isolate overflow-hidden bg-emerald-950">
