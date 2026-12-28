@@ -49,7 +49,7 @@ class DealController extends Controller
 
         return view('admin.deals.form', [
             'deal' => $deal, 'lead' => $lead, 'property' => $property,
-            'properties' => Property::inventory()->whereNotIn('status', ['sold', 'rented', 'draft', 'pending'])->with('owner', 'locality')->orderBy('title')->get()->when($property, fn ($c) => $c->push($property)->unique('id')),
+            'properties' => Property::inventory()->visibleTo($me)->whereNotIn('status', ['sold', 'rented', 'draft', 'pending'])->with('owner', 'locality')->orderBy('title')->get()->when($property, fn ($c) => $c->push($property)->unique('id')),
             'leads' => Lead::visibleTo($me)->open()->with('customer', 'category')->latest()->limit(300)->get()->when($lead, fn ($c) => $c->push($lead)->unique('id')),
             'people' => User::executives()->pluck('name', 'id'),
         ]);
@@ -62,7 +62,7 @@ class DealController extends Controller
         if ($lead) {
             $this->guard($lead);
         }
-        $property = Property::with('owner', 'locality')->find($request->input('property') ?? $lead?->property_id);
+        $property = Property::with('owner', 'locality')->visibleTo($this->me())->find($request->input('property') ?? $lead?->property_id);
         if ($property && in_array($property->status, ['sold', 'rented'], true)) {
             return redirect()->route('admin.listings.show', $property)->with('warning', 'This property is already '.$property->status.'.');
         }
@@ -96,11 +96,17 @@ class DealController extends Controller
     private function validated(Request $request, bool $new): array
     {
         $sale = $request->input('type') === 'sale';
+        if ($listed = Property::find($request->input('property_id'))) {
+            $this->guard($listed);
+        }
+        if ($known = Lead::find($request->input('lead_id'))) {
+            $this->guard($known);
+        }
         // A listed property already knows its owner and a lead already knows its customer.
-        if ($owner = Property::find($request->input('property_id'))?->owner) {
+        if ($owner = $listed?->owner) {
             $request->merge(['owner_name' => $owner->name, 'owner_phone' => $owner->phone]);
         }
-        if ($client = Lead::find($request->input('lead_id'))?->customer) {
+        if ($client = $known?->customer) {
             $request->merge(['client_name' => $client->name, 'client_phone' => $client->phone]);
         }
         $money = 'nullable|numeric|min:0|max:99999999999';

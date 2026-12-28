@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard')
-@section('heading', 'Dashboard')
-@section('sub', 'Enquiry and money totals cover: '.$filters->label())
+@section('heading', auth()->user()->allowsAny('leads.all', 'dashboard.finance', 'approvals.view') ? 'Dashboard' : 'Welcome, '.auth()->user()->name)
+@section('sub', 'Totals cover: '.$filters->label())
 @section('actions')
     <form method="GET" x-data="{ p: '{{ $filters->period }}' }" class="flex flex-wrap items-center gap-2" x-ref="f">
         <select name="period" class="input w-auto" aria-label="Period" x-model="p" @change="if (p !== 'custom') $nextTick(() => $refs.f.requestSubmit())">@foreach (\App\Support\ReportFilters::PERIODS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
@@ -10,11 +10,11 @@
 @endsection
 @section('content')
 @if (setting('demo_data') && auth()->user()->isSuperAdmin())
-    <p class="mb-6 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">You are looking at sample records. When testing is finished, remove them from <a class="font-bold underline" href="{{ route('admin.settings', ['tab' => 'backups']) }}">Settings, Backups</a>.</p>
+    <p class="mb-6 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">Some records are samples that came with the system, so the totals include them. <a class="font-bold underline" href="{{ route('admin.settings.cleanup') }}">Review and remove them</a>. Your real entries stay.</p>
 @endif
 @foreach ($cards as $group => $tiles)
     <h2 class="eyebrow mt-8 mb-3 first:mt-0">{{ $group }}</h2>
-    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 {{ $group === 'Business summary' ? '2xl:grid-cols-5' : 'xl:grid-cols-4' }}">
         @foreach ($tiles as [$label, $value, $icon, $color, $href, $note])<x-tile :$label :$value :$icon :$color :$href :$note />@endforeach
     </div>
 @endforeach

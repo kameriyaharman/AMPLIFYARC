@@ -38,9 +38,11 @@ class TeamController extends Controller
         return view('admin.team.form', ['u' => $user, 'roles' => Role::orderBy('id')->get(), 'localities' => Locality::options(), 'categories' => PropertyCategory::options()]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return $this->form(new User(['is_available' => true]));
+        $role = $request->filled('role') ? Role::where('slug', $request->input('role'))->value('id') : null;
+
+        return $this->form(new User(['is_available' => true, 'role_id' => $role, 'designation' => $role && $request->input('role') === 'agent' ? 'Agent' : null]));
     }
 
     public function edit(User $user)
@@ -89,7 +91,7 @@ class TeamController extends Controller
         $data = $this->validated($request, $user) + $request->validate(['password' => ['required', Password::min(8)->letters()->numbers()]]);
         $user->fill($data + ['must_change_password' => true])->save();
 
-        return redirect()->route('admin.team.show', $user)->with('success', 'Employee added. They will choose their own password at first login.');
+        return redirect()->route('admin.team.show', $user)->with('success', 'Employee added. Give them the email and first password you typed, and the address '.route('login').'. They choose their own password at first sign-in.');
     }
 
     public function update(Request $request, User $user)

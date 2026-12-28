@@ -50,7 +50,7 @@ class RentalWorkflowTest extends TestCase
         $this->post("/admin/owner-payouts/{$o->id}/payments", $this->money(28000))->assertSessionHasNoErrors();
         $this->assertEquals(0, $o->refresh()->pending());
         // Rent and deposit are other people's money. Only the fee is earned.
-        $this->assertEquals(1500, app(Finance::class)->figures(new ReportFilters('all'))['company_earnings']);
+        $this->assertEquals(1500, app(Finance::class)->figures(new ReportFilters('all'))['management_income']);
         $receipt = RentPayment::first();
         $this->get("/admin/receipts/{$receipt->id}")->assertOk()->assertSee($receipt->receipt_no);
         $this->assertStringStartsWith('%PDF', $this->get("/admin/receipts/{$receipt->id}?pdf=1")->getContent());

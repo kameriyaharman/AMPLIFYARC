@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdvancePayment;
 use App\Models\Brokerage;
 use App\Models\BrokeragePayment;
 use App\Models\Commission;
 use App\Models\CommissionPayment;
 use App\Models\DepositTransaction;
+use App\Models\Expense;
 use App\Models\PayoutPayment;
 use App\Models\RentPayment;
 use App\Models\User;
@@ -82,6 +84,8 @@ class BrokerageController extends Controller
             'payout' => $rent->voidPayout(PayoutPayment::findOrFail($id), $reason),
             'brokerage' => $commissions->voidReceipt(BrokeragePayment::findOrFail($id), $reason),
             'commission' => $commissions->voidPay(CommissionPayment::findOrFail($id), $reason),
+            'expense' => Ledger::markVoid(Expense::findOrFail($id), $reason),
+            'advance' => Ledger::markVoid(AdvancePayment::findOrFail($id), $reason),
             'deposit' => $this->voidDeposit(DepositTransaction::findOrFail($id), $reason),
             default => abort(404),
         };

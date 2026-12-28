@@ -14,6 +14,7 @@
         ['Rent Reminders', 'bell-ring', 'admin.reminders', $me->allows('reminders.view'), 'admin.reminders*'],
         ['Rent Collection & Payouts', 'credit-card', $me->allows('collections.view') ? 'admin.collections' : 'admin.payouts', $me->allowsAny('collections.view', 'payouts.view'), ['admin.collections*', 'admin.payouts*']],
         ['Brokerage & Commissions', 'badge-indian-rupee', $me->allows('brokerage.view') ? 'admin.brokerage' : ($me->allows('commissions.all') ? 'admin.commissions' : 'admin.commissions.statement'), $me->allowsAny('brokerage.view', 'commissions.all', 'commissions.own'), ['admin.brokerage*', 'admin.commissions*']],
+        ['Expenses & Advances', 'wallet', $me->allows('expenses.view') ? 'admin.expenses' : 'admin.advances', $me->allowsAny('expenses.view', 'advances.view'), ['admin.expenses*', 'admin.advances*']],
         ['Reports & Analytics', 'chart-column', 'admin.reports', $me->allowsAny('reports.own', 'reports.all', 'reports.finance'), 'admin.reports*'],
         ['Team Management', 'user-cog', 'admin.team', $me->allows('team.view'), 'admin.team*'],
         ['Settings', 'settings', 'admin.settings', $me->allows('settings.manage'), 'admin.settings*'],
@@ -26,14 +27,14 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ setting('company_name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ company_file('company_logo') ?? asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body x-data="{ menu: false }" :class="menu && 'overflow-hidden lg:overflow-auto'">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 <div x-show="menu" x-cloak class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" @click="menu = false"></div>
 <aside class="fixed inset-y-0 left-0 z-30 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0" :class="menu && 'translate-x-0!'">
-    <div class="flex h-18 items-center justify-between border-b border-slate-200 px-5"><a href="{{ route('admin.dashboard') }}"><x-logo /></a><button class="icon-btn lg:hidden" @click="menu = false" aria-label="Close menu"><x-icon name="x" /></button></div>
+    <div class="flex h-18 items-center justify-between border-b border-slate-200 px-5"><a href="{{ $me->home() }}"><x-logo /></a><button class="icon-btn lg:hidden" @click="menu = false" aria-label="Close menu"><x-icon name="x" /></button></div>
     <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Modules">
         @foreach ($nav as [$label, $icon, $route, $show, $match]) @continue(! $show)
             @php $on = request()->routeIs($match); @endphp

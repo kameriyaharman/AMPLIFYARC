@@ -28,6 +28,17 @@ class PropertyRules
         ];
     }
 
+    /** The same rules for the website form, where the text comes from strangers. */
+    public static function public(): array
+    {
+        $rules = self::property();
+        foreach (['title', 'description', 'address', 'city', 'floor'] as $field) {
+            $rules[$field] = [...explode('|', $rules[$field]), SafeInput::text()];
+        }
+
+        return $rules;
+    }
+
     public static function files(): array
     {
         return [

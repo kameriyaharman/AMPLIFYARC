@@ -41,9 +41,9 @@ abstract class Controller
     protected static function phoneRule(): array
     {
         return ['string', 'max:20', function ($attribute, $value, $fail) {
-            $length = strlen(normalise_phone($value));
+            $length = is_string($value) && preg_match('/^[+\d][\d\s()\-]*$/', trim($value)) ? strlen(normalise_phone($value)) : 0;
             if ($length < 10 || $length > 15) {
-                $fail('Enter a valid 10-digit mobile number.');
+                $fail('Enter a valid mobile number, digits only.');
             }
         }];
     }

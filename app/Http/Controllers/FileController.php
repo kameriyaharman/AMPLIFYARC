@@ -34,7 +34,7 @@ class FileController extends Controller
     {
         $me = $this->me();
         $ok = match (true) {
-            $owner instanceof Property => $write ? $me->allowsAny('listings.edit', 'approvals.manage') : $me->allowsAny('listings.edit', 'approvals.view'),
+            $owner instanceof Property => $me->allows($write ? 'approvals.manage' : 'approvals.view') || ($me->allows('listings.edit') && Property::visibleTo($me)->whereKey($owner->id)->exists()),
             $owner instanceof Customer => $me->allows($write ? 'customers.manage' : 'customers.view') && Customer::visibleTo($me)->whereKey($owner->id)->exists(),
             $owner instanceof Deal => $me->allowsAny(...($write ? ['deals.manage', 'deals.approve'] : ['deals.view'])) && Deal::visibleTo($me)->whereKey($owner->id)->exists(),
             $owner instanceof Tenancy => $me->allows($write ? 'rentals.manage' : 'rentals.view'),
@@ -59,6 +59,7 @@ class FileController extends Controller
     public function document(Document $document)
     {
         $this->authorizeOwner($document->documentable);
+        abort_unless(Storage::disk('private_files')->exists($document->path), 404);
         $inline = in_array($document->mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true);
 
         return Storage::disk('private_files')->response($document->path, $document->name, ['Content-Type' => $document->mime, 'Cache-Control' => 'private, no-store'], $inline ? 'inline' : 'attachment');

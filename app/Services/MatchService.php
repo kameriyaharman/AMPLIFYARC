@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Lead;
 use App\Models\Property;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 class MatchService
@@ -14,7 +15,7 @@ class MatchService
      *
      * @param  array{requirement:string,category_id?:?int,locality_ids?:?array,bhk?:?int,budget_min?:?float,budget_max?:?float,furnishing?:?string}  $need
      */
-    public function find(array $need, int $limit = 24): Collection
+    public function find(array $need, int $limit = 24, ?User $for = null): Collection
     {
         if ($need['requirement'] === 'sell') {
             return collect();
@@ -24,6 +25,7 @@ class MatchService
         $localities = array_map('intval', $need['locality_ids'] ?? []);
 
         return Property::inventory()->where('status', 'available')->whereIn('listing_type', $type)->with('category', 'locality', 'media')
+            ->when($for, fn ($q) => $q->visibleTo($for))
             ->when($need['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
             ->when($need['bhk'] ?? null, fn ($q, $bhk) => $q->whereBetween('bhk', [$bhk - 1, $bhk + 1]))
             ->when($need['budget_max'] ?? null, fn ($q, $max) => $q->where($amount, '<=', $max * 1.1))
@@ -40,8 +42,8 @@ class MatchService
             ->sortByDesc('match_score')->take($limit)->values();
     }
 
-    public function forLead(Lead $lead, int $limit = 24): Collection
+    public function forLead(Lead $lead, int $limit = 24, ?User $for = null): Collection
     {
-        return $this->find($lead->only('requirement', 'category_id', 'locality_ids', 'bhk', 'budget_min', 'budget_max', 'furnishing'), $limit);
+        return $this->find($lead->only('requirement', 'category_id', 'locality_ids', 'bhk', 'budget_min', 'budget_max', 'furnishing'), $limit, $for);
     }
 }

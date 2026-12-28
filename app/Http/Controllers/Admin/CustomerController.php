@@ -93,8 +93,8 @@ class CustomerController extends Controller
         return view('admin.customers.show', [
             'c' => $customer->load('documents'),
             'leads' => $customer->leads()->visibleTo($me)->with('category', 'property', 'assignee', 'statusInfo')->latest()->get(),
-            'owned' => $customer->properties()->with('locality')->latest()->get(),
-            'saved' => $customer->savedProperties()->with('property')->latest()->get()->pluck('property')->filter()->unique('id'),
+            'owned' => $customer->properties()->visibleTo($me)->with('locality')->latest()->get(),
+            'saved' => $customer->savedProperties()->whereHas('property', fn ($q) => $q->visibleTo($me))->with('property')->latest()->get()->pluck('property')->filter()->unique('id'),
             'visits' => $customer->visits()->visibleTo($me)->with('property', 'assignee')->latest('visit_at')->get(),
             'followUps' => $customer->followUps()->visibleTo($me)->with('assignee')->latest('due_at')->get(),
             'deals' => $me->allows('deals.view') ? $customer->deals()->visibleTo($me)->latest()->get() : collect(),

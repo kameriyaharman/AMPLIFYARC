@@ -79,9 +79,24 @@ Settings, Integrations creates a private address. Send it a POST request:
 
 - 15 days' rent is half of one month's rent.
 - Commission is earned in step with the brokerage actually received.
-- Company earnings = brokerage received + management fees − commission earned. Rent, deposits and owner payouts are kept separate.
+- Net profit = brokerage earned (received) − total expenses. Property value, advances, rent, deposits and owner payouts never count as income.
+- Property management fees are reported on their own line. Commission paid to executives reduces the net profit only when it is entered as an expense.
+- Total transaction value adds up confirmed sale and rental deals. A rental without a fixed duration adds nothing.
+- Advances stay "held" until they are marked as adjusted in a deal or refunded.
 - Rates are copied onto a deal when it is recorded, so later changes in Settings do not touch it.
 - Payments are never deleted. A wrong entry is reversed with a reason and stays visible.
+
+## Who sees what
+
+Roles and their permissions are edited under Team Management. Everybody signs in at `/login` and lands on the first page their role allows. The built-in Agent role sees only the leads assigned to it and the properties that go with them: assigned to or added by the agent, on the agent's leads, visits and deals, available in the localities ticked on the agent's profile, or published in the localities the agent's leads ask for. "See every property" lifts that limit for a role.
+
+## Sample and test entries
+
+Settings, Backups, Review entries lists every property, deal and lead with a tick on the ones that came with the system. A backup is taken, then only the ticked rows are deleted. Customers entered or changed by the team are never offered.
+
+## Cloudflare
+
+Cloudflare's free Workers and Pages plans do not run PHP or MySQL, so the application itself cannot be hosted there. The free plan works well in front of the real server for DNS, SSL, caching of pictures and protection from attacks: add the domain to Cloudflare, point a proxied record at the server and set SSL to Full (strict).
 
 ## Photos
 

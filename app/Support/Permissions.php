@@ -14,7 +14,8 @@ class Permissions
             'approvals.manage' => 'Approve, reject and request changes',
         ],
         'Listings' => [
-            'listings.view' => 'See property inventory and availability',
+            'listings.view' => 'See properties linked to own work',
+            'listings.all' => 'See every property',
             'listings.create' => 'Add properties',
             'listings.edit' => 'Edit properties, media and availability',
             'listings.publish' => 'Publish, unpublish and feature',
@@ -59,6 +60,12 @@ class Permissions
             'commissions.record' => 'Record commission payments',
             'payments.void' => 'Reverse a recorded payment',
         ],
+        'Expenses and advances' => [
+            'expenses.view' => 'See company expenses',
+            'expenses.record' => 'Record and edit expenses',
+            'advances.view' => 'See advance payments',
+            'advances.record' => 'Record and settle advance payments',
+        ],
         'Reports' => [
             'reports.own' => 'See own performance reports',
             'reports.all' => 'See property, CRM and employee reports',
@@ -81,17 +88,21 @@ class Permissions
         return [
             'super_admin' => ['Super Admin', self::keys()],
             'sales_executive' => ['Sales Executive', [
-                'dashboard.view', 'listings.view', 'listings.create', 'listings.owner', 'leads.view', 'leads.manage', 'leads.receive',
+                'dashboard.view', 'listings.view', 'listings.all', 'listings.create', 'listings.owner', 'leads.view', 'leads.manage', 'leads.receive',
                 'customers.view', 'customers.manage', 'followups.view', 'visits.view', 'deals.view', 'deals.manage', 'commissions.own', 'reports.own',
             ]],
             'accounts_executive' => ['Accounts Executive', [
-                'dashboard.view', 'dashboard.finance', 'listings.view', 'customers.view', 'customers.all', 'deals.view', 'deals.all', 'rentals.view', 'rentals.manage', 'reminders.view',
+                'dashboard.view', 'dashboard.finance', 'listings.view', 'listings.all', 'customers.view', 'customers.all', 'deals.view', 'deals.all', 'rentals.view', 'rentals.manage', 'reminders.view',
                 'collections.view', 'collections.record', 'payouts.view', 'payouts.record', 'brokerage.view', 'brokerage.record',
-                'commissions.all', 'commissions.record', 'reports.finance',
+                'commissions.all', 'commissions.record', 'expenses.view', 'expenses.record', 'advances.view', 'advances.record', 'reports.finance',
             ]],
             'listing_manager' => ['Property Listing Manager', [
-                'dashboard.view', 'approvals.view', 'approvals.manage', 'listings.view', 'listings.create', 'listings.edit', 'listings.publish',
+                'dashboard.view', 'approvals.view', 'approvals.manage', 'listings.view', 'listings.all', 'listings.create', 'listings.edit', 'listings.publish',
                 'listings.archive', 'listings.owner', 'listings.export',
+            ]],
+            // Sees only the leads given to them and the properties that go with those leads.
+            'agent' => ['Agent', [
+                'dashboard.view', 'listings.view', 'leads.view', 'leads.manage', 'leads.receive', 'customers.view', 'followups.view', 'visits.view',
             ]],
         ];
     }

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Activity;
-use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Deal;
 use App\Models\FollowUp;
@@ -17,7 +16,6 @@ use App\Models\User;
 use App\Support\Settings;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -53,7 +51,7 @@ class DemoData
         'Old house on a large plot' => ['house-5'],
     ];
 
-    private const DOMAIN = '@example.com';
+    public const DOMAIN = '@example.com';
 
     private int $phone = 9000000100;
 
@@ -378,26 +376,5 @@ class DemoData
             }
             Property::whereKey($p->id)->toBase()->update(['views' => $total]);
         }
-    }
-
-    /** Removes every business record and the sample employees. Settings, roles, lists and real accounts stay. */
-    public function clear(User $keeper): void
-    {
-        foreach (['public_files' => ['properties'], 'private_files' => ['properties', 'customers', 'deals', 'tenancies']] as $disk => $folders) {
-            foreach ($folders as $folder) {
-                Storage::disk($disk)->deleteDirectory($folder);
-            }
-        }
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
-        try {
-            foreach (['reminder_logs', 'payout_payments', 'payouts', 'rent_allocations', 'rent_payments', 'rent_dues', 'deposit_transactions', 'tenancies', 'commission_payments', 'commissions', 'brokerage_payments', 'brokerages', 'deals', 'documents', 'notifications', 'audit_logs', 'saved_searches', 'saved_properties', 'site_visits', 'follow_ups', 'activities', 'lead_property', 'leads', 'property_views', 'property_media', 'properties', 'customers', 'otp_codes'] as $table) {
-                DB::table($table)->truncate();
-            }
-        } finally {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
-        }
-        User::where('email', 'like', '%'.self::DOMAIN)->whereKeyNot($keeper->id)->get()->each->delete();
-        $this->settings->set(['demo_data' => false]);
-        AuditLog::record('sample_data_removed', label: '');
     }
 }

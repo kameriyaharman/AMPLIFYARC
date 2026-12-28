@@ -12,6 +12,7 @@ use App\Services\LeadService;
 use App\Services\Notifier;
 use App\Services\OtpService;
 use App\Support\PropertyRules;
+use App\Support\SafeInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -37,8 +38,8 @@ class SubmissionController extends Controller
 
     public function store(Request $request, LeadService $leads, FileService $files, OtpService $otp)
     {
-        $data = $request->validate(PropertyRules::property() + PropertyRules::files() + [
-            'owner_name' => 'required|string|max:120', 'owner_phone' => ['required', ...self::phoneRule()], 'owner_email' => 'nullable|email|max:190', 'submitter_type' => 'required|in:owner,builder,agent', 'consent' => 'accepted', 'otp' => 'nullable|digits:6', 'company_site' => 'prohibited',
+        $data = $request->validate(PropertyRules::public() + PropertyRules::files() + [
+            'owner_name' => ['required', 'string', 'max:80', SafeInput::name()], 'owner_phone' => ['required', SafeInput::mobile()], 'owner_email' => SafeInput::email(), 'submitter_type' => 'required|in:owner,builder,agent', 'consent' => 'accepted', 'otp' => 'nullable|digits:6', 'company_site' => 'prohibited',
         ], PropertyRules::MESSAGES + ['consent.accepted' => 'Please confirm that you may list this property.']);
         if (! $otp->passed($data['owner_phone']) && ! (filled($data['otp'] ?? null) && $otp->verify($data['owner_phone'], $data['otp']))) {
             throw ValidationException::withMessages(['otp' => 'Enter the 6-digit code sent to your mobile number.']);
@@ -91,7 +92,7 @@ class SubmissionController extends Controller
     {
         $property = $this->find($token);
         abort_unless($property->review_state === 'changes_requested', 404);
-        $data = $request->validate(PropertyRules::property() + PropertyRules::files(), PropertyRules::MESSAGES);
+        $data = $request->validate(PropertyRules::public() + PropertyRules::files(), PropertyRules::MESSAGES);
         DB::transaction(function () use ($property, $data, $request, $files) {
             $property->update(PropertyRules::values($data) + ['review_state' => 'pending', 'status' => 'pending']);
             $this->files($request, $property, $files);

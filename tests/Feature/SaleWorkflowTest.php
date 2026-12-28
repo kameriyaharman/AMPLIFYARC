@@ -63,7 +63,7 @@ class SaleWorkflowTest extends TestCase
         $c = Commission::firstOrFail();
         $this->assertEquals([40000, 40000, $sales->id], [$c->expected, $c->earned, $c->user_id]);
         $x = app(Finance::class)->figures(new ReportFilters('all'));
-        $this->assertEquals(60000, $x['company_earnings'] ?? null, json_encode($x));
+        $this->assertEquals([100000, 100000, 40000], [$x['brokerage_received'], $x['net_profit'], $x['commission_earned']]);
         $this->get('/admin/reports/finance-summary?period=all')->assertOk();
         $this->post("/admin/deals/{$deal->id}/confirm");
         $this->assertSame(2, Brokerage::count());

@@ -49,7 +49,7 @@ class VisitController extends Controller
 
         return view('admin.visits.form', [
             'lead' => $lead, 'propertyId' => $request->input('property') ?? $lead?->property_id,
-            'properties' => Property::inventory()->whereIn('status', Options::PUBLIC_STATUSES)->orderBy('title')->get(['id', 'title', 'code']),
+            'properties' => Property::inventory()->visibleTo($this->me())->whereIn('status', Options::PUBLIC_STATUSES)->orderBy('title')->get(['id', 'title', 'code']),
             'leads' => $lead ? collect() : Lead::visibleTo($this->me())->open()->with('customer', 'category')->latest()->limit(300)->get(),
             'people' => User::executives()->pluck('name', 'id'),
         ]);
@@ -63,11 +63,13 @@ class VisitController extends Controller
         ], ['lead_id.required' => 'Choose a customer.', 'pickup_address.required_if' => 'Enter the pickup address.']);
         $lead = Lead::findOrFail($data['lead_id']);
         $this->guard($lead);
+        $property = Property::findOrFail($data['property_id']);
+        $this->guard($property);
         $extra = collect($data)->only('visit_type', 'pickup_address', 'executive_remarks')->all() + ['needs_pickup' => $request->boolean('needs_pickup'), 'needs_home_loan' => $request->boolean('needs_home_loan')];
         if ($this->me()->allows('visits.all') && ! empty($data['assigned_to'])) {
             $extra['assigned_to'] = (int) $data['assigned_to'];
         }
-        $visit = DB::transaction(fn () => $leads->scheduleVisit($lead, Property::findOrFail($data['property_id']), Carbon::parse("{$data['date']} {$data['time']}"), $extra));
+        $visit = DB::transaction(fn () => $leads->scheduleVisit($lead, $property, Carbon::parse("{$data['date']} {$data['time']}"), $extra));
 
         return redirect()->route('admin.visits.show', $visit)->with('success', 'Site visit booked.');
     }

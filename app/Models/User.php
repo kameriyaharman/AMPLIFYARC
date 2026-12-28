@@ -65,6 +65,19 @@ class User extends Authenticatable
         return collect($permissions)->contains(fn ($p) => $this->allows($p));
     }
 
+    /** The first page this person may open. Sign-in leads here, whatever the role. */
+    public function home(): string
+    {
+        foreach (['dashboard.view' => 'dashboard', 'leads.view' => 'leads', 'approvals.view' => 'approvals', 'listings.view' => 'listings', 'deals.view' => 'deals', 'visits.view' => 'visits', 'followups.view' => 'followups', 'customers.view' => 'customers',
+            'collections.view' => 'collections', 'payouts.view' => 'payouts', 'rentals.view' => 'rentals', 'brokerage.view' => 'brokerage', 'expenses.view' => 'expenses', 'advances.view' => 'advances', 'reports.own' => 'reports', 'reports.all' => 'reports', 'reports.finance' => 'reports', 'team.view' => 'team', 'settings.manage' => 'settings'] as $permission => $page) {
+            if ($this->allows($permission)) {
+                return route("admin.$page");
+            }
+        }
+
+        return route('admin.profile');
+    }
+
     public function scopeActive(Builder $q): void
     {
         $q->where('is_active', true);

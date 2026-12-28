@@ -11,6 +11,7 @@ use App\Models\SavedSearch;
 use App\Services\LeadService;
 use App\Services\OtpService;
 use App\Support\Options;
+use App\Support\SafeInput;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -156,7 +157,7 @@ class SiteController extends Controller
 
     private function contactRules(): array
     {
-        return ['name' => 'required|string|max:120', 'phone' => ['required', ...self::phoneRule()], 'email' => 'nullable|email|max:190', 'property_id' => 'nullable|exists:properties,id', 'otp' => 'nullable|digits:6', 'company_site' => 'prohibited'];
+        return ['name' => ['required', 'string', 'max:80', SafeInput::name()], 'phone' => ['required', SafeInput::mobile()], 'email' => SafeInput::email(), 'property_id' => 'nullable|integer|exists:properties,id', 'otp' => 'nullable|digits:6', 'company_site' => 'prohibited'];
     }
 
     /** Checks the one-time code when verification is switched on. */
@@ -180,7 +181,7 @@ class SiteController extends Controller
 
     public function enquire(Request $request, LeadService $leads)
     {
-        $data = $request->validate($this->contactRules() + ['requirement' => ['nullable', self::in(Options::REQUIREMENTS)], 'budget_max' => 'nullable|numeric|min:0|max:99999999999', 'message' => 'nullable|string|max:2000', 'category_id' => 'nullable|exists:property_categories,id']);
+        $data = $request->validate($this->contactRules() + ['requirement' => ['nullable', self::in(Options::REQUIREMENTS)], 'budget_max' => 'nullable|numeric|min:0|max:99999999999', 'message' => ['nullable', 'string', 'max:2000', SafeInput::text()], 'category_id' => 'nullable|integer|exists:property_categories,id']);
         $this->listedProperty($data['property_id'] ?? null);
         $this->verifyPhone($request);
         $lead = $leads->capture(collect($data)->except('otp', 'company_site')->filter(fn ($v) => $v !== null)->all() + ['source' => 'website']);
@@ -193,7 +194,7 @@ class SiteController extends Controller
     {
         $data = $request->validate($this->contactRules() + [
             'date' => 'required|date|after_or_equal:today|before:+61 days', 'time' => ['required', self::in(Options::VISIT_SLOTS)], 'visit_type' => ['required', self::in(Options::VISIT_TYPES)],
-            'needs_pickup' => 'nullable|boolean', 'pickup_address' => 'required_if:needs_pickup,1|nullable|string|max:400', 'needs_home_loan' => 'nullable|boolean',
+            'needs_pickup' => 'nullable|boolean', 'pickup_address' => ['required_if:needs_pickup,1', 'nullable', 'string', 'max:400', SafeInput::text()], 'needs_home_loan' => 'nullable|boolean',
         ], ['pickup_address.required_if' => 'Tell us where to pick you up from.']);
         $property = $this->listedProperty($data['property_id'] ?? null) ?? abort(422);
         $at = Carbon::parse("{$data['date']} {$data['time']}");
@@ -216,7 +217,7 @@ class SiteController extends Controller
 
     public function otp(Request $request, OtpService $otp)
     {
-        $data = $request->validate(['phone' => ['required', ...self::phoneRule()]]);
+        $data = $request->validate(['phone' => ['required', SafeInput::mobile()]]);
         abort_unless($otp->enabled(), 404);
 
         return response()->json(['sent' => $otp->send($data['phone'])]);

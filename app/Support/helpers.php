@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Settings;
+use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('setting')) {
     function setting(string $key, mixed $default = null): mixed
@@ -50,6 +51,16 @@ if (! function_exists('normalise_phone')) {
         }
 
         return $digits;
+    }
+}
+
+if (! function_exists('company_file')) {
+    /** Address of a picture uploaded in Settings (logo or banner), or null when there is none. */
+    function company_file(string $key): ?string
+    {
+        $path = setting($key);
+
+        return $path ? (config('filesystems.disks.public_files.driver') === 's3' ? Storage::disk('public_files')->url($path) : route('media', $path)) : null;
     }
 }
 

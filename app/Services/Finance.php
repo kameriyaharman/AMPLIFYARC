@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\AdvancePayment;
 use App\Models\Brokerage;
 use App\Models\BrokeragePayment;
 use App\Models\Commission;
 use App\Models\Deal;
+use App\Models\Expense;
 use App\Models\Payout;
 use App\Models\PayoutPayment;
 use App\Models\RentAllocation;
@@ -24,8 +26,10 @@ class Finance
         $brokerageReceived = (float) $this->brokerageReceipts($f)->sum('brokerage_payments.amount');
         $managementIncome = (float) $this->rentAllocations($f)->sum('rent_allocations.fee');
         $commission = $this->commissionEarned($f);
+        $expenses = (float) $this->expenses($f)->sum('amount');
 
         return [
+            'transaction_value' => (float) $f->deals(Deal::confirmed())->sum('deal_value'),
             'sale_value' => (float) $f->deals(Deal::confirmed()->where('type', 'sale'))->sum('deal_value'),
             'rental_value' => (float) $f->tenancies(Tenancy::where('status', '!=', 'cancelled'))->sum(DB::raw('monthly_rent * coalesce(duration_months, 0)')),
             'rent_collected' => (float) $this->rentAllocations($f)->sum('rent_allocations.amount'),
@@ -39,8 +43,23 @@ class Finance
             'management_income' => $managementIncome,
             'payouts_made' => (float) $this->payoutPayments($f)->sum('payout_payments.amount'),
             'payouts_pending' => (float) $f->viaTenancy(Payout::query())->sum(DB::raw('net - paid')),
-            'company_earnings' => round($brokerageReceived + $managementIncome - $commission, 2),
+            'advances_received' => (float) $this->advances($f)->sum('amount'),
+            'advances_held' => (float) $this->advances($f)->where('state', 'held')->sum('amount'),
+            'expenses' => $expenses,
+            // The company's own rule: only brokerage actually received counts as income.
+            'net_profit' => round($brokerageReceived - $expenses, 2),
         ];
+    }
+
+    /** Expenses belong to the whole company, so only the dates of the filter apply to them. */
+    public function expenses(ReportFilters $f)
+    {
+        return $f->between(Expense::valid(), 'paid_on');
+    }
+
+    public function advances(ReportFilters $f)
+    {
+        return $f->between(AdvancePayment::valid(), 'paid_on');
     }
 
     private function balance($query): float

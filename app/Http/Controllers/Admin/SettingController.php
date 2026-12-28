@@ -9,7 +9,8 @@ use App\Models\LeadStatus;
 use App\Models\Locality;
 use App\Models\PropertyCategory;
 use App\Services\Backup;
-use App\Services\DemoData;
+use App\Services\FileService;
+use App\Services\SampleCleanup;
 use App\Support\Options;
 use App\Support\Settings;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class SettingController extends Controller
             'company' => [
                 'company_name' => 'required|string|max:120', 'company_tagline' => 'nullable|string|max:160', 'company_about' => 'nullable|string|max:3000', 'company_address' => 'nullable|string|max:400', 'company_phone' => ['nullable', ...self::phoneRule()], 'company_email' => 'nullable|email',
                 'company_gstin' => ['nullable', 'regex:/^[0-9]{2}[A-Z0-9]{13}$/'], 'company_rera' => 'nullable|string|max:120', 'company_website' => 'nullable|url', 'facebook_url' => 'nullable|url:https', 'instagram_url' => 'nullable|url:https', 'linkedin_url' => 'nullable|url:https', 'footer_credit' => 'nullable|string|max:120', 'footer_credit_url' => 'nullable|url',
-                'whatsapp_number' => ['nullable', ...self::phoneRule()], 'default_city' => 'required|string|max:80', 'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+                'whatsapp_number' => ['nullable', ...self::phoneRule()], 'default_city' => 'required|string|max:80', 'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048', 'hero' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:12288', 'hero_title' => 'nullable|string|max:90',
             ],
             'business' => [
                 'buyer_brokerage_percent' => $percent, 'seller_brokerage_percent' => $percent, 'tenant_brokerage_type' => 'required|in:days15,month1,month2,waived', 'owner_brokerage_type' => 'required|in:days15,month1,month2,waived',
@@ -64,11 +65,17 @@ class SettingController extends Controller
         $data = $request->validate($rules, ['company_gstin.regex' => 'Enter a valid 15-character GSTIN.']);
 
         if ($section === 'company') {
-            unset($data['logo']);
+            unset($data['logo'], $data['hero']);
+            $data['logo_with_name'] = $request->boolean('logo_with_name');
             if ($request->hasFile('logo')) {
                 $data['company_logo'] = $request->file('logo')->storeAs('company', Str::random(20).'.'.$request->file('logo')->guessExtension(), 'public_files');
             } elseif ($request->boolean('remove_logo')) {
                 $data['company_logo'] = null;
+            }
+            if ($request->hasFile('hero')) {
+                $data['hero_image'] = app(FileService::class)->addBanner($request->file('hero'));
+            } elseif ($request->boolean('remove_hero')) {
+                $data['hero_image'] = null;
             }
         }
         if ($section === 'business') {
@@ -171,13 +178,20 @@ class SettingController extends Controller
         return Storage::disk('backups')->download($name);
     }
 
-    public function clearDemo(Request $request, DemoData $demo)
+    public function cleanup(SampleCleanup $cleanup)
     {
-        abort_unless($this->me()->isSuperAdmin() && setting('demo_data'), 403);
-        $request->validate(['confirm' => 'required|in:DELETE'], ['confirm.in' => 'Type DELETE to confirm.']);
-        app(Backup::class)->run();
-        $demo->clear($this->me());
+        abort_unless($this->me()->isSuperAdmin(), 403);
 
-        return redirect()->route('admin.dashboard')->with('success', 'Sample data removed. A backup was taken first. You can start entering real records.');
+        return view('admin.cleanup', ['groups' => $cleanup->review()]);
+    }
+
+    public function runCleanup(Request $request, SampleCleanup $cleanup, Backup $backup)
+    {
+        abort_unless($this->me()->isSuperAdmin(), 403);
+        $data = $request->validate(['confirm' => 'required|in:DELETE', 'remove' => 'nullable|array', 'remove.*' => 'array', 'remove.*.*' => 'integer'], ['confirm.in' => 'Type DELETE to confirm.']);
+        $backup->run();
+        $counts = $cleanup->remove($data['remove'] ?? []);
+
+        return redirect()->route('admin.dashboard', ['period' => 'all'])->with('success', 'Removed '.collect($counts)->filter()->map(fn ($n, $what) => "$n $what")->implode(', ').'. A backup was taken first.');
     }
 }

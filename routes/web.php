@@ -38,6 +38,7 @@ Route::controller(SubmissionController::class)->group(function () {
     Route::put('/my-property/{token}', 'update')->name('submission.update')->middleware('throttle:public-forms');
     Route::delete('/my-property/{token}/media/{media}', 'deleteMedia')->name('submission.media.destroy');
 });
+Route::get('/favicon.ico', fn () => redirect(company_file('company_logo') ?? asset('favicon.svg')));
 Route::get('/media/{path}', [FileController::class, 'media'])->where('path', 'properties/.*|company/.*')->name('media');
 Route::get('/calendar/{token}.ics', [FileController::class, 'calendar'])->name('calendar.feed')->middleware('throttle:60,1');
 Route::post('/hooks/leads/{token}', [HookController::class, 'lead'])->name('hooks.leads')->middleware('throttle:120,1');
@@ -51,7 +52,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 // ----- Admin portal
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'employee'])->group(function () {
-    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard')->middleware('can:dashboard.view');
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', [Admin\DashboardController::class, 'search'])->name('search');
 
     Route::controller(Admin\ProfileController::class)->group(function () {
@@ -196,6 +197,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'employee'])->group(
         Route::post('/payments/{kind}/{id}/reverse', 'void')->name('payments.void')->middleware('can:payments.void');
     });
 
+    Route::controller(Admin\ExpenseController::class)->group(function () {
+        Route::get('/expenses', 'index')->name('expenses')->middleware('can:expenses.view');
+        Route::post('/expenses', 'store')->name('expenses.store')->middleware('can:expenses.record');
+        Route::put('/expenses/{expense}', 'update')->name('expenses.update')->middleware('can:expenses.record');
+        Route::get('/advances', 'advances')->name('advances')->middleware('can:advances.view');
+        Route::post('/advances', 'storeAdvance')->name('advances.store')->middleware('can:advances.record');
+        Route::put('/advances/{advance}', 'settle')->name('advances.settle')->middleware('can:advances.record');
+    });
+
     Route::controller(Admin\ReportController::class)->prefix('reports')->name('reports')->group(function () {
         Route::get('/', 'index');
         Route::get('/{report}', 'show')->name('.show');
@@ -226,7 +236,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'employee'])->group(
         Route::post('/test-email', 'testEmail')->name('.test-email');
         Route::post('/backups', 'backup')->name('.backup');
         Route::get('/backups/{name}', 'downloadBackup')->name('.backup.download');
-        Route::delete('/demo', 'clearDemo')->name('.demo');
+        Route::get('/cleanup', 'cleanup')->name('.cleanup');
+        Route::delete('/cleanup', 'runCleanup')->name('.cleanup.run');
     });
 
     Route::post('/documents/{type}/{id}', [FileController::class, 'upload'])->name('documents.store');

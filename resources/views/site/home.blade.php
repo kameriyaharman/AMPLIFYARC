@@ -1,8 +1,11 @@
 @extends('layouts.site')
 @section('head')<script type="application/ld+json">{!! json_encode(array_filter(['@context' => 'https://schema.org', '@type' => 'RealEstateAgent', 'name' => setting('company_name'), 'url' => route('home'), 'telephone' => setting('company_phone') ?: null, 'email' => setting('company_email') ?: null, 'address' => setting('company_address') ?: null, 'sameAs' => array_values(array_filter([setting('facebook_url'), setting('instagram_url'), setting('linkedin_url')])) ?: null]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endsection
 @section('content')
-<section class="relative bg-emerald-900 bg-cover bg-center" style="background-image: linear-gradient(90deg, rgb(2 44 34 / .82), rgb(2 44 34 / .35)), url('{{ asset('photos/hero.webp') }}')">
-    <div class="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 sm:pt-24 sm:pb-36"><h1 class="max-w-2xl text-4xl leading-tight font-extrabold tracking-tight text-balance text-white sm:text-5xl">Find a property in {{ setting('default_city') }} that fits you</h1><p class="mt-4 max-w-xl text-lg text-emerald-50">{{ setting('company_tagline') }}. Every listing is checked by our team before it goes live.</p></div>
+@php $banner = company_file('hero_image'); @endphp
+<section class="relative isolate overflow-hidden bg-emerald-950">
+    <picture>@unless ($banner)<source media="(max-width: 639px)" srcset="{{ asset('photos/hero-small.webp') }}?v=2">@endunless<img src="{{ $banner ?? asset('photos/hero.webp').'?v=2' }}" alt="" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover object-center"></picture>
+    <div class="absolute inset-0 -z-10 bg-linear-to-t from-emerald-950/85 via-emerald-950/45 to-emerald-950/30 sm:bg-linear-to-r sm:from-emerald-950/85 sm:via-emerald-950/45 sm:to-transparent"></div>
+    <div class="mx-auto max-w-7xl px-4 pt-24 pb-32 sm:px-6 sm:pt-32 sm:pb-44"><h1 class="max-w-2xl text-4xl leading-tight font-extrabold tracking-tight text-balance text-white sm:text-5xl">{{ setting('hero_title') ?: 'Find a property in '.setting('default_city').' that fits you' }}</h1><p class="mt-4 max-w-xl text-lg text-emerald-50">{{ rtrim(setting('company_tagline'), ' .') }}. Every listing is checked by our team before it goes live.</p></div>
 </section>
 <section class="relative mx-auto -mt-20 max-w-7xl px-4 sm:px-6" x-data="{ type: 'sale' }">
     <div class="card p-4 sm:p-6"><div class="mb-4 flex flex-wrap gap-1.5">@foreach (['sale' => 'Buy', 'rent' => 'Rent', 'lease' => 'Lease'] as $k => $l)<button type="button" class="tab" :class="type === '{{ $k }}' && 'tab-on'" :aria-pressed="type === '{{ $k }}'" @click="type = '{{ $k }}'">{{ $l }}</button>@endforeach<a href="{{ route('submit') }}" class="tab">Sell</a></div>

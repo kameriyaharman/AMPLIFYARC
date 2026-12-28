@@ -23,6 +23,7 @@ class ListingController extends Controller
     private function query(Request $r)
     {
         $q = $r->boolean('archived') ? Property::whereNotNull('archived_at') : Property::inventory();
+        $q->visibleTo($this->me());
 
         return $q->with('category', 'locality', 'owner', 'assignee', 'media')->withCount('leads')
             ->when($r->input('q'), fn ($q, $t) => $q->where(fn ($w) => $w->where('title', 'like', "%$t%")->orWhere('code', 'like', "%$t%")->orWhere('address', 'like', "%$t%")
@@ -70,6 +71,8 @@ class ListingController extends Controller
 
     public function edit(Property $property)
     {
+        $this->guard($property);
+
         return $this->form($property->load('media', 'documents', 'owner'));
     }
 
@@ -133,6 +136,7 @@ class ListingController extends Controller
 
     public function update(Request $request, Property $property, LeadService $leads, FileService $files)
     {
+        $this->guard($property);
         $this->save($request, $property, $leads, $files);
 
         return redirect()->route($property->review_state && $property->review_state !== 'approved' ? 'admin.approvals.show' : 'admin.listings.show', $property)->with('success', 'Property saved.');
@@ -140,6 +144,7 @@ class ListingController extends Controller
 
     public function show(Property $property)
     {
+        $this->guard($property);
         $me = $this->me();
 
         return view('admin.listings.show', [
@@ -154,6 +159,7 @@ class ListingController extends Controller
 
     public function status(Request $request, Property $property)
     {
+        $this->guard($property);
         // Sold and rented are set only by confirming a deal, so the money side is never missed.
         $data = $request->validate(['status' => 'required|in:draft,available,negotiation,booked,expired,inactive']);
         if ($property->review_state && $property->review_state !== 'approved') {
@@ -169,6 +175,7 @@ class ListingController extends Controller
 
     public function publish(Property $property)
     {
+        $this->guard($property);
         if (! $property->is_published && ! in_array($property->status, Options::PUBLIC_STATUSES, true)) {
             Ledger::fail('status', 'Set the status to Available before publishing.');
         }
@@ -182,6 +189,7 @@ class ListingController extends Controller
 
     public function feature(Property $property)
     {
+        $this->guard($property);
         $property->update(['is_featured' => ! $property->is_featured]);
 
         return back()->with('success', $property->is_featured ? 'Marked as featured.' : 'No longer featured.');
@@ -189,6 +197,7 @@ class ListingController extends Controller
 
     public function archive(Property $property)
     {
+        $this->guard($property);
         if (! $property->archived_at && ($property->openDeals()->exists() || $property->tenancies()->where('status', 'active')->exists())) {
             Ledger::fail('status', 'This property has an open deal or a current tenant and cannot be archived.');
         }
@@ -199,6 +208,7 @@ class ListingController extends Controller
 
     public function duplicate(Property $property, FileService $files)
     {
+        $this->guard($property);
         $copy = DB::transaction(function () use ($property, $files) {
             $copy = $property->replicate(['code', 'slug', 'submission_token', 'review_state', 'review_note', 'reviewed_by', 'reviewed_at', 'verification', 'views', 'published_at', 'archived_at', 'expires_at', 'leads_count']);
             $copy->fill(['title' => $property->title.' (copy)', 'status' => 'draft', 'is_published' => false, 'is_featured' => false, 'submitted_via' => 'admin', 'created_by' => $this->me()->id])->save();
@@ -212,6 +222,7 @@ class ListingController extends Controller
 
     public function deleteMedia(Property $property, PropertyMedia $media, FileService $files)
     {
+        $this->guard($property);
         abort_unless($media->property_id === $property->id, 404);
         $files->deleteMedia($media);
 
@@ -220,6 +231,7 @@ class ListingController extends Controller
 
     public function cover(Property $property, PropertyMedia $media)
     {
+        $this->guard($property);
         abort_unless($media->property_id === $property->id, 404);
         $property->media()->where('id', '!=', $media->id)->increment('sort');
         $media->update(['sort' => 0]);

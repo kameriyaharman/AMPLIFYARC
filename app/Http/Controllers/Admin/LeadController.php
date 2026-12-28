@@ -41,7 +41,7 @@ class LeadController extends Controller
     public function index(Request $request)
     {
         $statuses = LeadStatus::where('is_active', true)->orderBy('sort')->get();
-        $data = ['statuses' => $statuses, 'people' => User::executives()->pluck('name', 'id'), 'categories' => PropertyCategory::options(), 'property' => $request->input('property') ? Property::find($request->input('property')) : null];
+        $data = ['statuses' => $statuses, 'people' => User::executives()->pluck('name', 'id'), 'categories' => PropertyCategory::options(), 'property' => $request->input('property') ? Property::visibleTo($this->me())->find($request->input('property')) : null];
 
         if ($request->input('view') === 'board') {
             $columns = $statuses->mapWithKeys(fn ($s) => [$s->key => [
@@ -89,6 +89,9 @@ class LeadController extends Controller
             'name' => 'required|string|max:120', 'phone' => ['required', ...self::phoneRule()], 'email' => 'nullable|email|max:190', 'assigned_to' => 'nullable|exists:users,id',
             'property_id' => 'nullable|exists:properties,id', 'shortlist' => 'nullable|array', 'shortlist.*' => 'exists:properties,id',
         ]);
+        if (! empty($data['property_id'])) {
+            $this->guard(Property::findOrFail($data['property_id']));
+        }
         // Executives keep the customers they bring in. Those who can assign may choose someone or leave it to the rule.
         if (! $this->me()->allows('leads.assign')) {
             $data['assigned_to'] = $this->me()->id;
@@ -97,7 +100,7 @@ class LeadController extends Controller
         if (! $this->me()->allows('leads.all') && $lead->assigned_to !== $this->me()->id) {
             return redirect()->route('admin.leads')->with('warning', "This customer already has an open lead with {$lead->assignee?->name}. The enquiry was added to it.");
         }
-        $lead->shortlist()->syncWithoutDetaching($data['shortlist'] ?? []);
+        $lead->shortlist()->syncWithoutDetaching(Property::visibleTo($this->me())->whereKey($data['shortlist'] ?? [])->pluck('id'));
 
         return redirect()->route('admin.leads.show', $lead)->with('success', $lead->wasRecentlyCreated ? 'Lead added.' : "Saved to lead {$lead->code}.");
     }
@@ -108,7 +111,7 @@ class LeadController extends Controller
         $lead->load('customer', 'property.media', 'category', 'assignee', 'statusInfo', 'shortlist.media', 'shortlist.locality', 'activities.user');
 
         return view('admin.leads.show', [
-            'lead' => $lead, 'matches' => $matches->forLead($lead, 12)->reject(fn ($p) => $lead->shortlist->contains('id', $p->id)),
+            'lead' => $lead, 'matches' => $matches->forLead($lead, 12, $this->me())->reject(fn ($p) => $lead->shortlist->contains('id', $p->id)),
             'statuses' => LeadStatus::where('is_active', true)->orderBy('sort')->get(), 'people' => User::executives()->pluck('name', 'id'),
             'localities' => Locality::whereIn('id', $lead->locality_ids ?? [])->pluck('name'),
             'followUps' => $lead->followUps()->with('assignee')->orderByRaw("status = 'pending' desc")->orderByDesc('due_at')->get(),
@@ -173,12 +176,13 @@ class LeadController extends Controller
     {
         $need = $request->validate(['requirement' => ['required', self::in(Options::REQUIREMENTS)], 'category_id' => 'nullable|integer', 'locality_ids' => 'nullable|array', 'locality_ids.*' => 'integer', 'bhk' => 'nullable|integer', 'budget_min' => 'nullable|numeric', 'budget_max' => 'nullable|numeric', 'furnishing' => 'nullable|string']);
 
-        return view('admin.leads.matches', ['matches' => $matches->find($need, 12), 'pick' => true]);
+        return view('admin.leads.matches', ['matches' => $matches->find($need, 12, $this->me()), 'pick' => true]);
     }
 
     public function shortlist(Lead $lead, Property $property, LeadService $leads)
     {
         $this->guard($lead);
+        $this->guard($property);
         $lead->shortlist()->syncWithoutDetaching([$property->id]);
         Activity::log('note', "Shortlisted {$property->title} ({$property->code}).", $lead, propertyId: $property->id);
         $leads->advance($lead, 'interested');
@@ -208,6 +212,7 @@ class LeadController extends Controller
     public function share(Lead $lead, Property $property, WhatsApp $whatsapp)
     {
         $this->guard($lead);
+        $this->guard($property);
         $lead->shortlist()->syncWithoutDetaching([$property->id]);
         $lead->shortlist()->updateExistingPivot($property->id, ['state' => 'shared', 'shared_at' => now()]);
         Activity::log('whatsapp', "Shared {$property->title} ({$property->code}) on WhatsApp.", $lead, propertyId: $property->id);

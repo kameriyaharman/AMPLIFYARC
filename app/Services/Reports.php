@@ -42,6 +42,7 @@ class Reports
         ]],
         'finance' => ['label' => 'Financial', 'permission' => 'reports.finance', 'reports' => [
             'finance-summary' => ['Financial summary', 'Every company figure for the period'],
+            'expenses' => ['Expenses', 'Money spent, by date and category'],
             'deals' => ['Deals and sales value', 'Confirmed sale and rental deals'],
             'rent-collection' => ['Monthly rent collection', 'Rent received, with receipts'],
             'outstanding-rent' => ['Outstanding rent', 'Unpaid and overdue rent as of today'],
@@ -245,17 +246,37 @@ class Reports
     private function financeSummary(ReportFilters $f): array
     {
         $x = $this->finance->figures($f);
+        // Expenses and advances are not tied to one employee, property or locality.
+        $company = $f->isPartial() ? [] : [
+            ['Total transaction value', 'transaction_value', 'In the period'], ['Total brokerage earned', 'brokerage_received', 'In the period'], ['Advance payments received', 'advances_received', 'In the period'],
+            ['Total expenses', 'expenses', 'In the period'], ['Net profit', 'net_profit', 'In the period'],
+        ];
         $rows = collect([
+            ...$company,
             ['Total property sales value', 'sale_value', 'In the period'], ['Total rental agreement value', 'rental_value', 'In the period'], ['Rent collected', 'rent_collected', 'In the period'],
             ['Outstanding rent, including overdue', 'rent_pending', 'As of today'], ['Overdue rent', 'rent_overdue', 'As of today'], ['Brokerage generated', 'brokerage_generated', 'In the period'], ['Brokerage received', 'brokerage_received', 'In the period'],
             ['Brokerage pending', 'brokerage_pending', 'As of today'], ['Property management income', 'management_income', 'In the period'], ['Executive commission earned', 'commission_earned', 'In the period'], ['Executive commission still to be paid', 'commission_pending', 'As of today'],
-            ['Paid to owners', 'payouts_made', 'In the period'], ['Payable to owners', 'payouts_pending', 'As of today'], ['Company earnings before operating expenses', 'company_earnings', 'In the period'],
+            ['Paid to owners', 'payouts_made', 'In the period'], ['Payable to owners', 'payouts_pending', 'As of today'],
         ])->map(fn ($r) => ['figure' => $r[0], 'amount' => $x[$r[1]], 'basis' => $r[2]]);
 
         return [
             'columns' => ['figure' => ['Figure'], 'amount' => ['Amount', 'money'], 'basis' => ['Basis']], 'rows' => $rows,
-            'summary' => ['Company earnings' => inr($x['company_earnings']), 'Brokerage received' => inr($x['brokerage_received']), 'Management income' => inr($x['management_income']), 'Commission earned' => inr($x['commission_earned'])],
-            'note' => 'Company earnings = brokerage received + property management income − executive commission earned. Rent, deposits and owner payouts are other people\'s money and are not counted. Agreements without a fixed duration add nothing to rental agreement value.',
+            'summary' => $company ? ['Brokerage earned' => inr($x['brokerage_received']), 'Total expenses' => inr($x['expenses']), 'Net profit' => inr($x['net_profit'])]
+                : ['Brokerage received' => inr($x['brokerage_received']), 'Management income' => inr($x['management_income']), 'Commission earned' => inr($x['commission_earned'])],
+            'note' => ($company ? 'Net profit = brokerage earned − total expenses. Advances, rent, deposits and owner payouts are not income and are left out. Property management income is shown apart, and commission paid to executives counts only when it is entered as an expense.' : 'Net profit is worked out for the whole company, so it is hidden while an employee, property, locality or deal type is chosen.').' Agreements without a fixed duration add nothing to rental agreement value.',
+        ];
+    }
+
+    private function expenses(ReportFilters $f): array
+    {
+        $items = $this->finance->expenses($f)->with('creator')->orderBy('paid_on')->orderBy('id')->get();
+
+        return [
+            'columns' => ['date' => ['Date', 'date'], 'category' => ['Category'], 'remarks' => ['Remarks'], 'method' => ['Paid by'], 'by' => ['Recorded by'], 'amount' => ['Amount', 'money']],
+            'rows' => $items->map(fn ($e) => ['date' => $e->paid_on, 'category' => $e->category, 'remarks' => $e->remarks, 'method' => $e->methodLabel(), 'by' => $e->creator?->name, 'amount' => $e->amount]), 'totals' => ['amount'],
+            'summary' => ['Entries' => $items->count(), 'Total expenses' => inr($items->sum('amount'))],
+            'chart' => ['title' => 'By category', 'money' => true, 'rows' => $items->groupBy('category')->map->sum('amount')->sortDesc()->take(10)->all()],
+            'note' => 'Expenses belong to the whole company. Only the dates of the filter apply here.',
         ];
     }
 

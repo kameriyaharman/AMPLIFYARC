@@ -51,6 +51,12 @@ class ReportFilters
         );
     }
 
+    /** True when the filter narrows the figures to part of the company. */
+    public function isPartial(): bool
+    {
+        return $this->employee || $this->property || $this->locality || $this->type;
+    }
+
     public function label(): string
     {
         $dates = match (true) {

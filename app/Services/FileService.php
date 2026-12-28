@@ -18,20 +18,35 @@ class FileService
 
     public const DOCUMENT_RULES = ['mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:15360'];
 
-    /** Photos are resized and re-encoded, which keeps pages fast and strips the location data phones embed. */
-    public function addPhoto(Property $property, UploadedFile $file, string $type = 'photo'): void
+    /** The wide picture at the top of the home page. */
+    public function addBanner(UploadedFile $file): string
+    {
+        $path = 'company/'.Str::random(20).'.webp';
+        $this->putWebp($this->read($file, 'hero'), $path, 2200);
+
+        return $path;
+    }
+
+    /** Opens an uploaded picture the right way up. */
+    private function read(UploadedFile $file, string $field): \GdImage
     {
         $image = @imagecreatefromstring($file->getContent());
         if (! $image) {
-            throw ValidationException::withMessages(['photos' => "{$file->getClientOriginalName()} could not be read as a picture."]);
+            throw ValidationException::withMessages([$field => "{$file->getClientOriginalName()} could not be read as a picture."]);
         }
         if (! imageistruecolor($image)) {
             imagepalettetotruecolor($image);
         }
         $orientation = function_exists('exif_read_data') && $file->getMimeType() === 'image/jpeg' ? (@exif_read_data($file->getRealPath())['Orientation'] ?? 1) : 1;
         $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
-        $image = $angle ? imagerotate($image, $angle, 0) : $image;
 
+        return $angle ? imagerotate($image, $angle, 0) : $image;
+    }
+
+    /** Photos are resized and re-encoded, which keeps pages fast and strips the location data phones embed. */
+    public function addPhoto(Property $property, UploadedFile $file, string $type = 'photo'): void
+    {
+        $image = $this->read($file, 'photos');
         $base = "properties/{$property->id}/".Str::random(24);
         $this->putWebp($image, "$base.webp", 1600);
         $this->putWebp($image, "$base-thumb.webp", 640);

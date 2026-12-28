@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Property extends Model
@@ -113,6 +114,27 @@ class Property extends Model
     public function scopeAwaitingReview(Builder $q): void
     {
         $q->whereNull('archived_at')->where('review_state', 'pending');
+    }
+
+    /**
+     * Without "see every property", an employee sees what they added or were given, what their leads, visits and
+     * deals are about, and what is available in the localities they cover. In the localities their open leads ask
+     * for they see published listings only, so writing a locality on a lead never opens anything private.
+     */
+    public function scopeVisibleTo(Builder $q, User $user): void
+    {
+        if ($user->allows('listings.all')) {
+            return;
+        }
+        $wanted = Lead::open()->where('assigned_to', $user->id)->whereNotNull('locality_ids')->pluck('locality_ids')->flatten()->unique()->values()->all();
+        $q->where(fn ($q) => $q
+            ->where('assigned_to', $user->id)->orWhere('created_by', $user->id)
+            ->orWhereIn('id', Lead::where('assigned_to', $user->id)->whereNotNull('property_id')->select('property_id'))
+            ->orWhereIn('id', DB::table('lead_property')->join('leads', 'leads.id', '=', 'lead_property.lead_id')->where('leads.assigned_to', $user->id)->select('lead_property.property_id'))
+            ->orWhereIn('id', SiteVisit::where('assigned_to', $user->id)->select('property_id'))
+            ->orWhereIn('id', Deal::where(fn ($d) => $d->where('assigned_to', $user->id)->orWhere('created_by', $user->id))->whereNotNull('property_id')->select('property_id'))
+            ->orWhere(fn ($q) => $q->whereIn('locality_id', $wanted)->listed())
+            ->orWhere(fn ($q) => $q->whereIn('locality_id', $user->locality_ids ?? [])->whereIn('status', Options::PUBLIC_STATUSES)->inventory()));
     }
 
     public function isRental(): bool

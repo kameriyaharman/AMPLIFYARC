@@ -135,6 +135,57 @@ Alpine.data('board', () => ({
     },
 }));
 
+// ----- Typing checks. The server repeats every one of them (app/Support/SafeInput.php).
+const checks = {
+    mobile: {
+        clean: (v) => {
+            let digits = v.replace(/\D/g, '');
+            if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+            if (digits.length > 10 && digits.startsWith('0')) digits = digits.slice(1);
+            return digits.slice(0, 10);
+        },
+        ok: (v) => /^[6-9]\d{9}$/.test(v), say: 'Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.',
+    },
+    name: { clean: (v) => v.replace(/[^\p{L}\p{M}\s.'’-]/gu, ''), ok: (v) => (v.match(/\p{L}/gu) ?? []).length >= 2, say: 'Enter a name using letters only.' },
+    text: { clean: (v) => v.replace(/[<>{}[\]\\`^|]/g, ''), ok: () => true, say: '' },
+    email: { clean: (v) => v.replace(/[\s<>()[\]\\,;:"]/g, ''), ok: (v) => /^[^@]+@[^@.]+(\.[^@.]+)+$/.test(v), say: 'Enter a full email address, such as name@example.com.' },
+};
+const typed = (field, clean) => {
+    const value = clean(field.value);
+    if (value === field.value) return;
+    const at = field.type === 'email' ? null : field.selectionStart - (field.value.length - value.length);
+    field.value = value;
+    if (at !== null) field.setSelectionRange(Math.max(0, at), Math.max(0, at));
+    field.dispatchEvent(new Event('input', { bubbles: true })); // keeps x-model in step
+};
+const judge = (field, show) => {
+    const check = checks[field.dataset.check];
+    const bad = field.value !== '' && !check.ok(field.value);
+    field.setCustomValidity(bad ? check.say : '');
+    const box = field.parentElement;
+    let note = box.querySelector('[data-note]');
+    if (bad && show && !note) {
+        note = document.createElement('p');
+        note.dataset.note = '';
+        note.className = 'mt-1 text-sm font-medium text-red-700';
+        note.textContent = check.say;
+        box.append(note);
+    }
+    if (!bad) note?.remove();
+};
+document.addEventListener('input', (event) => {
+    const field = event.target;
+    if (event.isComposing || !field.matches?.('input, textarea')) return;
+    const check = checks[field.dataset.check];
+    if (check) {
+        typed(field, check.clean);
+        judge(field, false);
+    } else if (field.type === 'tel') {
+        typed(field, (v) => v.replace(/(?!^\+)\D/g, ''));
+    }
+}, true);
+document.addEventListener('focusout', (event) => { if (event.target.dataset?.check) judge(event.target, true); });
+
 window.Alpine = Alpine;
 Alpine.start();
 
