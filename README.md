@@ -55,6 +55,20 @@ Needs PHP 8.3 or newer with `pdo_mysql`, `gd`, `exif`, `zip`, `mbstring`, `dom` 
 
 To bring uploaded files along, copy `storage/app/public` and `storage/app/private`.
 
+## Updating the live site
+
+The live site is https://amplifyarctrading.in, on ordinary web hosting. Every push to `claude/project-thread-uvzvnn` builds the project in GitHub Actions and sends the changed files there over FTP with TLS (`deploy/ftp.sh`). The site then updates its own database, after a backup if the tables change. `.env`, uploads, backups and logs on the server are never touched.
+
+It needs these repository secrets (Settings, Secrets and variables, Actions):
+
+| Secret | Meaning |
+|---|---|
+| `FTP_HOST` | The hosting server's own name, as shown in the hosting panel |
+| `FTP_USER`, `FTP_PASSWORD` | An FTP account that can open the project folder |
+| `FTP_DIR` | Only if the account does not open directly in the folder that holds `artisan`, `public` and `.env` |
+
+Until they are saved, the workflow only shows a warning.
+
 ## Backups
 
 A compressed copy of the database is written every night at 2 AM to `storage/app/backups` and the latest 14 are kept. A super admin can download them in Settings, Backups. Restore one with:

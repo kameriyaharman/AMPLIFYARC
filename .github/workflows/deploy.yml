@@ -1,0 +1,39 @@
+name: Update live site
+
+on:
+  push:
+    branches: [claude/project-thread-uvzvnn]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      SITE_URL: https://amplifyarctrading.in
+    steps:
+      - name: Check the hosting details
+        run: '[ -n "$FTP_HOST" ] || echo "::warning::FTP_HOST, FTP_USER and FTP_PASSWORD are not saved yet, so the live site was not updated."'
+      - if: env.FTP_HOST != ''
+        uses: actions/checkout@v4
+      - if: env.FTP_HOST != ''
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          docker run --rm -v "$PWD:/app" -w /app composer:2 composer install --no-dev --no-scripts --optimize-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+          sudo chown -R "$USER" vendor
+          command -v lftp > /dev/null || { sudo apt-get update -q; sudo apt-get install -yq lftp; }
+      - if: env.FTP_HOST != ''
+        run: deploy/ftp.sh
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}

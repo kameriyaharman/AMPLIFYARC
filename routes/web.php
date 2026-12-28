@@ -40,6 +40,7 @@ Route::controller(SubmissionController::class)->group(function () {
 });
 Route::get('/media/{path}', [FileController::class, 'media'])->where('path', 'properties/.*|company/.*')->name('media');
 Route::get('/calendar/{token}.ics', [FileController::class, 'calendar'])->name('calendar.feed')->middleware('throttle:60,1');
+Route::post('/hooks/deploy', [HookController::class, 'deploy'])->name('hooks.deploy')->middleware('throttle:20,1');
 Route::post('/hooks/leads/{token}', [HookController::class, 'lead'])->name('hooks.leads')->middleware('throttle:120,1');
 
 // ----- Login
