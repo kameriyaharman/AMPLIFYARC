@@ -1,0 +1,11 @@
+@php $O = \App\Support\Options::class; @endphp
+<x-facts :rows="[
+    'Category' => $p->category->name, 'For' => $O::LISTING_TYPES[$p->listing_type], 'Selling price' => $p->price ? inr($p->price) : null, 'Monthly rent' => $p->monthly_rent ? inr($p->monthly_rent) : null, 'Security deposit' => $p->deposit ? inr($p->deposit) : null, 'Maintenance' => $p->maintenance ? inr($p->maintenance).' a month' : null,
+    'Lowest acceptable price' => $p->min_price && auth()->user()->allows('listings.owner') ? inr($p->min_price) : null,
+    'BHK' => $p->bhk, 'Bathrooms' => $p->bathrooms, 'Balconies' => $p->balconies, 'Built-up area' => $p->area ? number_format($p->area).' sq ft' : null, 'Carpet area' => $p->carpet_area ? number_format($p->carpet_area).' sq ft' : null, 'Floor' => $p->floor ? $p->floor.($p->total_floors ? ' of '.$p->total_floors : '') : null, 'Facing' => $O::FACING[$p->facing] ?? null, 'Age' => $p->age_years ? $p->age_years.' '.\Illuminate\Support\Str::plural('year', $p->age_years) : null,
+    'Furnishing' => $O::FURNISHING[$p->furnishing] ?? null, 'Construction' => $O::CONSTRUCTION[$p->construction_status] ?? null, 'Possession' => $O::POSSESSION[$p->possession] ?? null, 'Available from' => $p->available_from?->format('d M Y'), 'Parking' => $p->parking ?: null, 'Address' => $p->fullAddress(),
+]" class="lg:grid-cols-3" />
+@if ($p->amenities)<div class="mt-5"><p class="text-xs font-semibold text-slate-500">Amenities</p><div class="mt-2 flex flex-wrap gap-2">@foreach ($p->amenities as $a)<span class="rounded-lg bg-slate-100 px-2.5 py-1 text-sm">{{ $a }}</span>@endforeach</div></div>@endif
+@if ($p->description)<div class="mt-5"><p class="text-xs font-semibold text-slate-500">Description</p><p class="mt-1 text-sm whitespace-pre-line text-slate-800">{{ $p->description }}</p></div>@endif
+@if ($p->internal_notes)<div class="mt-5 rounded-2xl bg-amber-50 p-4"><p class="text-xs font-semibold text-amber-800">Internal notes, never shown on the website</p><p class="mt-1 text-sm whitespace-pre-line text-slate-800">{{ $p->internal_notes }}</p></div>@endif
+<a class="link mt-5 inline-flex items-center gap-1.5 text-sm" href="{{ $p->mapsLink() }}" target="_blank" rel="noopener"><x-icon name="map-pin" class="size-4" />Open in Google Maps</a>

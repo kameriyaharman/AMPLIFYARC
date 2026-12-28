@@ -1,0 +1,95 @@
+{
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/open-sans-cyrillic-ext-wght-normal-D8xHCTEw.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-cyrillic-wght-normal.woff2": {
+    "file": "assets/open-sans-cyrillic-wght-normal-bOs07Rf4.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-cyrillic-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-greek-ext-wght-normal.woff2": {
+    "file": "assets/open-sans-greek-ext-wght-normal-Bm9CHu9r.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-greek-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-greek-wght-normal.woff2": {
+    "file": "assets/open-sans-greek-wght-normal-8neIfJ3r.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-greek-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-hebrew-wght-normal.woff2": {
+    "file": "assets/open-sans-hebrew-wght-normal-BjjtG49P.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-hebrew-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-latin-ext-wght-normal.woff2": {
+    "file": "assets/open-sans-latin-ext-wght-normal-DPNHYqvY.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2": {
+    "file": "assets/open-sans-latin-wght-normal-CWNzRldh.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-math-wght-normal.woff2": {
+    "file": "assets/open-sans-math-wght-normal-C1FvUlkR.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-math-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-symbols-wght-normal.woff2": {
+    "file": "assets/open-sans-symbols-wght-normal-BAf6-sld.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-symbols-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/open-sans/files/open-sans-vietnamese-wght-normal.woff2": {
+    "file": "assets/open-sans-vietnamese-wght-normal-UygKeDyW.woff2",
+    "src": "node_modules/@fontsource-variable/open-sans/files/open-sans-vietnamese-wght-normal.woff2"
+  },
+  "node_modules/leaflet/dist/images/layers-2x.png": {
+    "file": "assets/layers-2x-Bpkbi35X.png",
+    "src": "node_modules/leaflet/dist/images/layers-2x.png"
+  },
+  "node_modules/leaflet/dist/images/layers.png": {
+    "file": "assets/layers-BWBAp2CZ.png",
+    "src": "node_modules/leaflet/dist/images/layers.png"
+  },
+  "node_modules/leaflet/dist/images/marker-icon.png": {
+    "file": "assets/marker-icon-hN30_KVU.png",
+    "src": "node_modules/leaflet/dist/images/marker-icon.png"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-8xtApyNK.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/open-sans-cyrillic-ext-wght-normal-D8xHCTEw.woff2",
+      "assets/open-sans-cyrillic-wght-normal-bOs07Rf4.woff2",
+      "assets/open-sans-greek-ext-wght-normal-Bm9CHu9r.woff2",
+      "assets/open-sans-greek-wght-normal-8neIfJ3r.woff2",
+      "assets/open-sans-hebrew-wght-normal-BjjtG49P.woff2",
+      "assets/open-sans-math-wght-normal-C1FvUlkR.woff2",
+      "assets/open-sans-symbols-wght-normal-BAf6-sld.woff2",
+      "assets/open-sans-vietnamese-wght-normal-UygKeDyW.woff2",
+      "assets/open-sans-latin-ext-wght-normal-DPNHYqvY.woff2",
+      "assets/open-sans-latin-wght-normal-CWNzRldh.woff2"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Cf2PTV3n.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/map.js": {
+    "file": "assets/map-QxgWSu0-.js",
+    "name": "map",
+    "src": "resources/js/map.js",
+    "isEntry": true,
+    "css": [
+      "assets/map-1DTFk8zz.css"
+    ],
+    "assets": [
+      "assets/layers-BWBAp2CZ.png",
+      "assets/layers-2x-Bpkbi35X.png",
+      "assets/marker-icon-hN30_KVU.png"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{{-- Needs $people. Optional: $lead, $customer. --}}
+<x-modal name="follow-up" title="Schedule a follow-up"><form method="POST" action="{{ route('admin.followups.store') }}" class="space-y-4">@csrf<input type="hidden" name="_modal" value="follow-up">
+    @isset($lead)<input type="hidden" name="lead_id" value="{{ $lead->id }}">@endisset @isset($customer)<input type="hidden" name="customer_id" value="{{ $customer->id }}">@endisset
+    <div class="grid gap-4 sm:grid-cols-2"><x-field name="due_at" label="Date and time" type="datetime-local" :value="now()->addDay()->setTime(11, 0)" required /><x-select name="type" label="By" :options="\App\Support\Options::FOLLOW_UP_TYPES" value="call" /><x-select name="remind_minutes" label="Remind" :options="[0 => 'At the time', 15 => '15 minutes before', 30 => '30 minutes before', 60 => '1 hour before', 1440 => '1 day before']" :value="30" />@can('followups.all')<x-select name="assigned_to" label="Executive" :options="$people" :value="$lead->assigned_to ?? auth()->id()" empty="Me" />@endcan</div>
+    <x-textarea name="notes" label="Notes" /><button class="btn btn-primary w-full">Save follow-up</button></form></x-modal>

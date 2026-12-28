@@ -1,0 +1,7 @@
+@extends('layouts.site')
+@section('title', 'Saved')
+@section('head')<meta name="robots" content="noindex">@endsection
+@section('content')
+<div class="mx-auto max-w-7xl space-y-14 px-4 pt-8 sm:px-6"><section><h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Saved properties</h1><p class="mt-1 mb-6 text-sm text-slate-600">Kept on this device. No account needed.</p>@if ($items->isEmpty())<div class="card"><x-empty icon="heart" title="Nothing saved yet" text="Press the heart on a property to keep it here."><a class="btn btn-primary" href="{{ route('listings') }}">Browse properties</a></x-empty></div>@else<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($items as $p)<x-property-card :p="$p" />@endforeach</div>@endif</section>
+<section><h2 class="mb-4 text-xl font-extrabold tracking-tight text-slate-900">Saved searches</h2>@if ($searches->isEmpty())<p class="text-slate-600">Set filters on the <a class="link" href="{{ route('listings') }}">properties page</a> and press Save search.</p>@else<ul class="card divide-y divide-slate-100 px-5">@foreach ($searches as $s)<li class="flex items-center justify-between gap-4 py-3.5"><a class="link" href="{{ route('listings', $s->filters) }}">{{ $s->name }}</a><x-action :url="route('searches.destroy', $s->id)" method="DELETE" class="icon-btn" aria-label="Remove this search"><x-icon name="trash-2" class="size-4" /></x-action></li>@endforeach</ul>@endif</section></div>
+@endsection
